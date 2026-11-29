@@ -1,0 +1,60 @@
+================================================================================
+AI SOCIAL MEDIA MANAGER - CHANGELOG
+================================================================================
+
+Version: v1.8.0
+Release Date: 2026-11-30
+Stack: Laravel 13, PHP 8.3+, Livewire 4, Blade, Tailwind CSS v4, Alpine.js, Vite
+
+--------------------------------------------------------------------------------
+v1.8.0 (2026-11-30)
+--------------------------------------------------------------------------------
+[Deployment] Shared cPanel & Fresh Install Bootstrap
+- Added root .htaccess to forward public_html requests to public/ and block
+  direct access to .env, vendor/, storage/, app/, config/, and database/.
+- Added automatic .env / APP_KEY / APP_URL bootstrap in public/index.php and
+  pre-install file session/cache fallback in AppServiceProvider.
+- Enabled trustProxies(at: '*') in bootstrap/app.php for HTTPS/SSL proxies.
+- Shortened >64-character MariaDB/MySQL foreign key names across migrations.
+[Phase 8] Social Media Analytics & Performance Intelligence
+- Added database tables: social_analytics_syncs, social_analytics_daily_snapshots,
+  social_post_analytics, social_audience_snapshots, social_analytics_insights,
+  social_analytics_reports, social_analytics_report_schedules.
+- Added SocialAnalyticsMetricRegistry with explicit formulas and per-platform
+  capability matrix (never fabricates 0 for unsupported metrics).
+- Added 6 analytics adapters: Facebook Pages (v21.0), Instagram Business (v21.0),
+  LinkedIn (202501), X (v2), YouTube (v3), TikTok (v2).
+- Added queued analytics sync (analytics:sync), aggregation service, advisory AI
+  performance insights, scheduled reports (analytics:send-reports), CSV export,
+  and print/PDF report view.
+- Audited and wrote 6 detailed platform integration guides plus capability
+  matrix, credentials setup, production checklist, and troubleshooting docs.
+
+[Phase 7] Social Media Publishing & Scheduling Engine
+- Added social_platform_app_settings (encrypted OAuth secrets),
+  social_publishing_jobs, social_publishing_destinations,
+  social_publishing_attempts (immutable), social_publishing_media, and
+  social_platform_webhook_events.
+- Added SocialOAuthService, SocialPlatformManager, 6 platform adapters,
+  strict ApprovalStatus::Approved enforcement, immutable snapshot payloads,
+  atomic lockForUpdate() execution, partial success & failed-destination retry,
+  signed media delivery URLs, and HMAC-SHA256 webhook verification.
+- Added scheduler commands: publishing:dispatch-due, publishing:check-tokens,
+  publishing:reconcile-status.
+
+[Phase 6] Approvals & Collaboration
+- Added multi-stage sequential/parallel approval workflows, immutable
+  snapshots and decisions, internal vs. client_visible comments, @mentions,
+  normalized visual annotations, white-labeled external Client Review Portal,
+  three-batch deadline tracking, deduplicated reminders, and advisory AI review.
+
+[Phase 5] AI Content Studio
+- Added ContentStudioProject, copywriting variations & transformations,
+  creative brief revisions, capability-checked image generation with Google
+  Drive archival, Carousel Studio, Reels & Storyboard planner, and Studio AI tools.
+
+[Phases 1-4] Foundation, AI Manager, Research & Content Calendar
+- Multi-organization & multi-brand SaaS foundation, 5-step Installation Wizard,
+  Google Drive API v3 integration, MusicDesk Dark-Only Tailwind CSS v4 UI,
+  Gemini AI Marketing Manager, Research & Trends Engine, and Three-Batch
+  Content Planning & Calendar Engine.

@@ -58,7 +58,7 @@ return new class extends Migration
 
         Schema::create('social_publishing_attempts', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('social_publishing_destination_id')->constrained('social_publishing_destinations')->cascadeOnDelete();
+            $table->foreignId('social_publishing_destination_id')->constrained('social_publishing_destinations', indexName: 'spa_dest_id_fk')->cascadeOnDelete();
             $table->foreignId('organization_id')->constrained()->cascadeOnDelete();
             $table->foreignId('brand_id')->constrained()->cascadeOnDelete();
             $table->unsignedSmallInteger('attempt_number')->default(1);
@@ -78,7 +78,7 @@ return new class extends Migration
 
         Schema::create('social_publishing_media', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('social_publishing_destination_id')->constrained('social_publishing_destinations')->cascadeOnDelete();
+            $table->foreignId('social_publishing_destination_id')->constrained('social_publishing_destinations', indexName: 'spm_dest_id_fk')->cascadeOnDelete();
             $table->foreignId('content_studio_asset_id')->nullable()->constrained('content_studio_assets')->nullOnDelete();
             $table->foreignId('organization_id')->constrained()->cascadeOnDelete();
             $table->foreignId('brand_id')->constrained()->cascadeOnDelete();

@@ -23,7 +23,7 @@ return new class extends Migration
 
         Schema::create('content_studio_carousel_slides', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('content_studio_carousel_id')->constrained('content_studio_carousels')->cascadeOnDelete();
+            $table->foreignId('content_studio_carousel_id')->constrained('content_studio_carousels', indexName: 'cscs_carousel_id_fk')->cascadeOnDelete();
             $table->foreignId('organization_id')->constrained()->cascadeOnDelete();
             $table->foreignId('brand_id')->constrained()->cascadeOnDelete();
             $table->unsignedSmallInteger('slide_number');

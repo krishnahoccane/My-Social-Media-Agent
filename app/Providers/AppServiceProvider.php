@@ -39,6 +39,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        if (! $this->app->runningUnitTests() && ! file_exists(storage_path('app/installed.lock'))) {
+            config([
+                'session.driver' => 'file',
+                'cache.default' => 'file',
+            ]);
+        }
+
         $this->app->bind(GoogleDriveGatewayInterface::class, GoogleApiDriveGateway::class);
         $this->app->bind(AIProviderInterface::class, GeminiProvider::class);
         $this->app->bind(SearchProviderInterface::class, GroundedSearchProvider::class);

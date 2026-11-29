@@ -28,7 +28,7 @@ return new class extends Migration
 
         Schema::create('content_studio_storyboard_scenes', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('content_studio_storyboard_id')->constrained('content_studio_storyboards')->cascadeOnDelete();
+            $table->foreignId('content_studio_storyboard_id')->constrained('content_studio_storyboards', indexName: 'csss_storyboard_id_fk')->cascadeOnDelete();
             $table->foreignId('organization_id')->constrained()->cascadeOnDelete();
             $table->foreignId('brand_id')->constrained()->cascadeOnDelete();
             $table->unsignedSmallInteger('scene_number');
