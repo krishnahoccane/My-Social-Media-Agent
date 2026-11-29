@@ -1,0 +1,343 @@
+// Premium Glassmorphism Design System + Bootstrap 5
+@import "bootstrap/scss/bootstrap";
+
+:root,
+[data-bs-theme="light"] {
+  --saas-sidebar-width: 272px;
+  --saas-topbar-height: 68px;
+  --app-bg: #eef2ff;
+  --app-gradient: radial-gradient(circle at 12% 14%, rgba(99, 102, 241, 0.16) 0%, transparent 42%),
+    radial-gradient(circle at 86% 18%, rgba(168, 85, 247, 0.14) 0%, transparent 40%),
+    radial-gradient(circle at 70% 88%, rgba(56, 189, 248, 0.14) 0%, transparent 45%),
+    linear-gradient(135deg, #f8fafc 0%, #eef2ff 50%, #f5f3ff 100%);
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-bg-strong: rgba(255, 255, 255, 0.88);
+  --glass-bg-subtle: rgba(241, 245, 249, 0.65);
+  --glass-border: rgba(148, 163, 184, 0.28);
+  --glass-highlight: rgba(255, 255, 255, 0.75);
+  --glass-shadow: 0 12px 32px -8px rgba(30, 41, 59, 0.1), 0 2px 8px -2px rgba(30, 41, 59, 0.05);
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --accent-primary: #4f46e5;
+  --accent-secondary: #7c3aed;
+  --accent-soft: rgba(79, 70, 229, 0.12);
+  --surface-radius: 1rem;
+  --surface-radius-sm: 0.625rem;
+  --surface-blur: 14px;
+
+  // Backward-compatible tokens
+  --saas-bg: var(--app-bg);
+  --saas-surface: var(--glass-bg);
+  --saas-surface-subtle: var(--glass-bg-subtle);
+  --saas-border: var(--glass-border);
+  --saas-text: var(--text-primary);
+  --saas-text-muted: var(--text-secondary);
+  --saas-primary: var(--accent-primary);
+  --saas-primary-hover: #4338ca;
+  --saas-primary-soft: var(--accent-soft);
+  --saas-shadow-sm: var(--glass-shadow);
+}
+
+[data-bs-theme="dark"] {
+  --app-bg: #070b19;
+  --app-gradient: radial-gradient(circle at 14% 16%, rgba(79, 70, 229, 0.28) 0%, transparent 42%),
+    radial-gradient(circle at 88% 14%, rgba(139, 92, 246, 0.24) 0%, transparent 40%),
+    radial-gradient(circle at 65% 88%, rgba(37, 99, 235, 0.18) 0%, transparent 45%),
+    linear-gradient(145deg, #060914 0%, #0b1124 48%, #121029 100%);
+  --glass-bg: rgba(15, 23, 42, 0.68);
+  --glass-bg-strong: rgba(15, 23, 42, 0.86);
+  --glass-bg-subtle: rgba(30, 41, 59, 0.56);
+  --glass-border: rgba(148, 163, 184, 0.18);
+  --glass-highlight: rgba(255, 255, 255, 0.06);
+  --glass-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.55), 0 4px 12px -2px rgba(0, 0, 0, 0.35);
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --accent-primary: #818cf8;
+  --accent-secondary: #a78bfa;
+  --accent-soft: rgba(129, 140, 248, 0.16);
+
+  --saas-bg: var(--app-bg);
+  --saas-surface: var(--glass-bg);
+  --saas-surface-subtle: var(--glass-bg-subtle);
+  --saas-border: var(--glass-border);
+  --saas-text: var(--text-primary);
+  --saas-text-muted: var(--text-secondary);
+  --saas-primary: var(--accent-primary);
+  --saas-primary-hover: #6366f1;
+  --saas-primary-soft: var(--accent-soft);
+  --saas-shadow-sm: var(--glass-shadow);
+}
+
+body {
+  background-color: var(--app-bg);
+  background-image: var(--app-gradient);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+.saas-shell {
+  min-height: 100vh;
+  display: flex;
+  position: relative;
+}
+
+.saas-sidebar {
+  width: var(--saas-sidebar-width);
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(var(--surface-blur));
+  -webkit-backdrop-filter: blur(var(--surface-blur));
+  border-right: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1035;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.22s ease, width 0.22s ease;
+}
+
+.saas-main {
+  flex: 1;
+  margin-left: var(--saas-sidebar-width);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.saas-topbar {
+  height: var(--saas-topbar-height);
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--surface-blur));
+  -webkit-backdrop-filter: blur(var(--surface-blur));
+  border-bottom: 1px solid var(--glass-border);
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  padding: 0 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.saas-content {
+  padding: 1.5rem;
+  flex: 1;
+}
+
+.saas-nav-section {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+  padding: 0.75rem 0.875rem 0.25rem;
+}
+
+.saas-nav-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 0.875rem;
+  border-radius: var(--surface-radius-sm);
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 0.88rem;
+  border: 1px solid transparent;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+
+  &:hover {
+    background-color: var(--glass-bg-subtle);
+    color: var(--text-primary);
+    border-color: var(--glass-border);
+  }
+
+  &.active {
+    background: linear-gradient(135deg, var(--accent-soft), rgba(124, 58, 237, 0.14));
+    color: var(--accent-primary);
+    border-color: rgba(99, 102, 241, 0.28);
+    font-weight: 600;
+  }
+
+  &.disabled-soon {
+    opacity: 0.6;
+    cursor: default;
+  }
+}
+
+.saas-card,
+.glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--surface-blur));
+  -webkit-backdrop-filter: blur(var(--surface-blur));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--surface-radius);
+  box-shadow: var(--glass-shadow);
+}
+
+.glass-panel {
+  background: var(--glass-bg-subtle);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--surface-radius-sm);
+}
+
+.glass-hero {
+  background: linear-gradient(135deg, rgba(79, 70, 229, 0.22), rgba(124, 58, 237, 0.18) 55%, rgba(56, 189, 248, 0.14));
+  backdrop-filter: blur(var(--surface-blur));
+  -webkit-backdrop-filter: blur(var(--surface-blur));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--surface-radius);
+  box-shadow: var(--glass-shadow);
+}
+
+.saas-card-header {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--glass-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.saas-card-body {
+  padding: 1.25rem;
+}
+
+.saas-stat-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--surface-radius-sm);
+  background: linear-gradient(135deg, var(--accent-soft), rgba(124, 58, 237, 0.16));
+  border: 1px solid rgba(99, 102, 241, 0.22);
+  color: var(--accent-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.saas-empty-state {
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  border: 1px dashed var(--glass-border);
+  border-radius: var(--surface-radius);
+  background-color: var(--glass-bg-subtle);
+}
+
+.saas-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--glass-bg-subtle) 25%,
+    var(--glass-border) 50%,
+    var(--glass-bg-subtle) 75%
+  );
+  background-size: 200% 100%;
+  animation: saas-skeleton-loading 1.4s ease infinite;
+  border-radius: var(--surface-radius-sm);
+}
+
+@keyframes saas-skeleton-loading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .saas-skeleton {
+    animation: none;
+  }
+  .saas-sidebar,
+  .saas-nav-link {
+    transition: none;
+  }
+}
+
+// Glassmorphism Bootstrap overrides for modals, dropdowns, tables, forms
+.modal-content,
+.dropdown-menu {
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(var(--surface-blur));
+  -webkit-backdrop-filter: blur(var(--surface-blur));
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-hover-bg: var(--glass-bg-subtle);
+  border-color: var(--glass-border);
+}
+
+.form-control,
+.form-select {
+  background-color: var(--glass-bg-strong);
+  border-color: var(--glass-border);
+  border-radius: var(--surface-radius-sm);
+  &:focus {
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 0.2rem var(--accent-soft);
+  }
+}
+
+.badge-glass-primary { background: rgba(79, 70, 229, 0.16); color: var(--accent-primary); border: 1px solid rgba(79, 70, 229, 0.25); }
+.badge-glass-success { background: rgba(16, 185, 129, 0.16); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.28); }
+.badge-glass-warning { background: rgba(245, 158, 11, 0.16); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.28); }
+.badge-glass-info { background: rgba(14, 165, 233, 0.16); color: #0ea5e9; border: 1px solid rgba(14, 165, 233, 0.28); }
+.badge-glass-secondary { background: var(--glass-bg-subtle); color: var(--text-secondary); border: 1px solid var(--glass-border); }
+
+.saas-sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(7, 11, 25, 0.55);
+  backdrop-filter: blur(4px);
+  z-index: 1030;
+}
+
+@media (max-width: 991.98px) {
+  .saas-sidebar {
+    transform: translateX(-100%);
+  }
+
+  .saas-sidebar.show {
+    transform: translateX(0);
+  }
+
+  .saas-sidebar-backdrop.show {
+    display: block;
+  }
+
+  .saas-main {
+    margin-left: 0;
+  }
+
+  .saas-content {
+    padding: 1rem;
+  }
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #4f46e5, #6366f1);
+  border-color: #4f46e5;
+  &:hover {
+    background: linear-gradient(135deg, #4338ca, #4f46e5);
+    border-color: #4338ca;
+  }
+}
+
+.lucide {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.9;
+  flex-shrink: 0;
+}
