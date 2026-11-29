@@ -39,3 +39,11 @@ Schedule::command('publishing:check-tokens')
 Schedule::command('publishing:reconcile-status')
     ->everyFiveMinutes()
     ->withoutOverlapping();
+
+Schedule::command('analytics:sync')
+    ->dailyAt('02:00')
+    ->withoutOverlapping();
+
+Schedule::command('analytics:send-reports')
+    ->hourly()
+    ->withoutOverlapping();

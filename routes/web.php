@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AiAssistantController;
+use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\ApprovalController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\BrandController;
@@ -147,6 +148,20 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/{job}/cancel', [PublishingController::class, 'cancel'])->name('cancel');
             Route::post('/destinations/{destination}/retry', [PublishingController::class, 'retryDestination'])->name('destinations.retry');
             Route::get('/{job}', [PublishingController::class, 'show'])->name('show');
+        });
+
+        Route::prefix('analytics')->name('analytics.')->group(function (): void {
+            Route::get('/', [AnalyticsController::class, 'index'])->name('index');
+            Route::get('/platforms', [AnalyticsController::class, 'platforms'])->name('platforms');
+            Route::get('/content', [AnalyticsController::class, 'content'])->name('content');
+            Route::get('/campaigns', [AnalyticsController::class, 'campaigns'])->name('campaigns');
+            Route::get('/insights', [AnalyticsController::class, 'insights'])->name('insights');
+            Route::get('/reports', [AnalyticsController::class, 'reports'])->name('reports');
+            Route::post('/reports', [AnalyticsController::class, 'createReport'])->name('reports.create');
+            Route::get('/reports/{report}/csv', [AnalyticsController::class, 'exportCsv'])->name('reports.csv');
+            Route::get('/reports/{report}/print', [AnalyticsController::class, 'printReport'])->name('reports.print');
+            Route::post('/sync/{socialAccount}', [AnalyticsController::class, 'syncAccount'])->name('sync-account');
+            Route::post('/insights/generate', [AnalyticsController::class, 'generateInsights'])->name('insights.generate');
         });
     });
 });

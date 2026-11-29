@@ -181,6 +181,9 @@ $isAdminArea = request()->routeIs('organizations.*', 'ai.settings', 'brands.*');
             <a href="{{ route('publishing.calendar') }}" class="nav-link {{ request()->routeIs('publishing.calendar*') ? 'active' : '' }}">
                 <x-icon name="calendar-check" class="size-[17px]" /> Publishing Calendar
             </a>
+            <a href="{{ route('analytics.index') }}" class="nav-link {{ request()->routeIs('analytics.*') ? 'active' : '' }}">
+                <x-icon name="bar-chart-2" class="size-[17px]" /> Analytics & Insights
+            </a>
 
             <div class="eyebrow px-3 pt-4 pb-1">Management</div>
             <span class="nav-link opacity-45 cursor-not-allowed justify-between" title="Planned for later phase">

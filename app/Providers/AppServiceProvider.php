@@ -62,6 +62,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(\App\Models\ApprovalSubmission::class, \App\Policies\ApprovalSubmissionPolicy::class);
         Gate::policy(\App\Models\ApprovalWorkflow::class, \App\Policies\ApprovalWorkflowPolicy::class);
         Gate::policy(\App\Models\SocialPublishingJob::class, \App\Policies\SocialPublishingJobPolicy::class);
+        Gate::policy(\App\Models\SocialAnalyticsReport::class, \App\Policies\SocialAnalyticsReportPolicy::class);
 
         View::composer('layouts.app', function ($view): void {
             $user = Auth::user();
