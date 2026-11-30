@@ -23,6 +23,11 @@
                 </div>
 
                 <div>
+                    <label class="label">API Base URL (optional relay/proxy for geo-restricted servers)</label>
+                    <input type="url" name="base_url" value="{{ old('base_url', $provider?->base_url) }}" class="input" placeholder="https://generativelanguage.googleapis.com/v1beta" @disabled(! $canManage)>
+                </div>
+
+                <div>
                     <label class="label">Gemini API Key (leave blank to keep existing or use .env)</label>
                     <input type="password" name="api_key" class="input" placeholder="{{ $provider?->api_key ? '••••••••••••' : 'Uses GEMINI_API_KEY from .env' }}" @disabled(! $canManage)>
                 </div>

@@ -61,6 +61,7 @@ class AiAssistantController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'default_model' => ['required', 'string', 'max:128'],
+            'base_url' => ['nullable', 'url', 'max:500'],
             'api_key' => ['nullable', 'string', 'max:500'],
             'timeout_seconds' => ['required', 'integer', 'min:10', 'max:300'],
             'input_cost_per_1m' => ['nullable', 'numeric', 'min:0'],
@@ -76,6 +77,7 @@ class AiAssistantController extends Controller
             'name' => $validated['name'],
             'driver' => 'gemini',
             'default_model' => $validated['default_model'],
+            'base_url' => ($validated['base_url'] ?? null) ?: null,
             'timeout_seconds' => $validated['timeout_seconds'],
             'is_active' => true,
         ];
