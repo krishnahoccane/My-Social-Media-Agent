@@ -190,7 +190,7 @@
                                 <div class="space-y-1.5">
                                     @foreach($brandAccounts as $acc)
                                         <label class="flex items-center gap-2 text-xs text-ink-200 cursor-pointer">
-                                            <input type="checkbox" name="social_account_ids[]" value="{{ $acc->id }}" class="rounded border-white/20 bg-surface-900">
+                                            <input type="checkbox" name="social_account_ids[]" value="{{ $acc->id }}" class="rounded border-white/20 bg-ink-900">
                                             <span>{{ $acc->platform->label() }} · {{ $acc->account_name }}</span>
                                         </label>
                                     @endforeach

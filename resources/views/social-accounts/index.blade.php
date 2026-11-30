@@ -25,8 +25,8 @@
             </p>
         </div>
         @can('create', [\App\Models\SocialAccount::class, $activeBrand])
-            <button type="button" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#addSocialAccountModal">
-                <i data-lucide="plus"></i> Add Social Account
+            <button type="button" x-data @click="$dispatch('open-modal', 'addSocialAccountModal')" class="btn btn-primary btn-sm inline-flex items-center gap-1.5">
+                <i data-lucide="plus" class="size-4"></i> Add Social Account
             </button>
         @endcan
     </div>
@@ -46,8 +46,12 @@
                             </div>
                             <span class="badge text-bg-light border">{{ $count }}</span>
                         </div>
-                        <p class="text-body-secondary small mb-2">{{ $platform['description'] }}</p>
-                        <span class="badge text-bg-secondary">{{ $platform['oauth_phase'] }} OAuth</span>
+                        <p class="text-body-secondary small mb-3">{{ $platform['description'] }}</p>
+                        @can('create', [\App\Models\SocialAccount::class, $activeBrand])
+                            <a href="{{ route('social-accounts.oauth.redirect', $key) }}" class="btn btn-outline btn-sm w-full">
+                                Connect {{ $platform['name'] }}
+                            </a>
+                        @endcan
                     </div>
                 </div>
             </div>
@@ -125,8 +129,8 @@
                 <input type="url" id="profile_url" name="profile_url" class="form-control" placeholder="https://...">
             </div>
 
-            <div class="d-flex justify-content-end gap-2">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" @click="$dispatch('close-modal')" class="btn btn-outline">Cancel</button>
                 <button type="submit" class="btn btn-primary">Save Account</button>
             </div>
         </form>

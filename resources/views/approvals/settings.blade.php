@@ -45,15 +45,15 @@
                 @php($channels = old('enabled_channels', $setting->enabled_channels ?? ['in_app', 'email']))
                 <div class="flex flex-wrap gap-4 text-sm text-ink-200">
                     <label class="flex items-center gap-2 cursor-pointer">
-                        <input type="checkbox" name="enabled_channels[]" value="in_app" @checked(in_array('in_app', $channels, true)) class="rounded border-white/20 bg-surface-900">
+                        <input type="checkbox" name="enabled_channels[]" value="in_app" @checked(in_array('in_app', $channels, true)) class="rounded border-white/20 bg-ink-900">
                         <span>In-App</span>
                     </label>
                     <label class="flex items-center gap-2 cursor-pointer">
-                        <input type="checkbox" name="enabled_channels[]" value="email" @checked(in_array('email', $channels, true)) class="rounded border-white/20 bg-surface-900">
+                        <input type="checkbox" name="enabled_channels[]" value="email" @checked(in_array('email', $channels, true)) class="rounded border-white/20 bg-ink-900">
                         <span>Email</span>
                     </label>
                     <label class="flex items-center gap-2 cursor-pointer">
-                        <input type="checkbox" name="enabled_channels[]" value="whatsapp" @checked(in_array('whatsapp', $channels, true)) class="rounded border-white/20 bg-surface-900">
+                        <input type="checkbox" name="enabled_channels[]" value="whatsapp" @checked(in_array('whatsapp', $channels, true)) class="rounded border-white/20 bg-ink-900">
                         <span>WhatsApp (when provider configured)</span>
                     </label>
                 </div>
@@ -67,7 +67,7 @@
             <div class="border-t hairline pt-4">
                 <label class="flex items-center gap-3 text-sm text-ink-200 cursor-pointer">
                     <input type="hidden" name="invalidate_approval_on_edit" value="0">
-                    <input type="checkbox" name="invalidate_approval_on_edit" value="1" @checked(old('invalidate_approval_on_edit', $setting->invalidate_approval_on_edit ?? true)) class="rounded border-white/20 bg-surface-900">
+                    <input type="checkbox" name="invalidate_approval_on_edit" value="1" @checked(old('invalidate_approval_on_edit', $setting->invalidate_approval_on_edit ?? true)) class="rounded border-white/20 bg-ink-900">
                     <span>Invalidate prior approval if underlying Content Studio creative is modified</span>
                 </label>
             </div>

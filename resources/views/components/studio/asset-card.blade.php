@@ -1,7 +1,7 @@
 @props(['asset'])
 
 <div class="card overflow-hidden flex flex-col">
-    <div class="aspect-video bg-surface-900 border-b hairline flex items-center justify-center overflow-hidden relative">
+    <div class="aspect-video bg-ink-900 border-b hairline flex items-center justify-center overflow-hidden relative">
         @if($asset->temp_local_path && \Illuminate\Support\Facades\Storage::disk('local')->exists($asset->temp_local_path))
             <img
                 src="data:{{ $asset->mime_type ?? 'image/png' }};base64,{{ base64_encode(\Illuminate\Support\Facades\Storage::disk('local')->get($asset->temp_local_path)) }}"

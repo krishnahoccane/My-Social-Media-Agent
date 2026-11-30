@@ -26,15 +26,15 @@
 
             <div class="space-y-2 text-sm text-ink-200">
                 <label class="flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" wire:model="isDefault" class="rounded border-white/20 bg-surface-900">
+                    <input type="checkbox" wire:model="isDefault" class="rounded border-white/20 bg-ink-900">
                     <span>Set as default workflow</span>
                 </label>
                 <label class="flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" wire:model="allowSelfApproval" class="rounded border-white/20 bg-surface-900">
+                    <input type="checkbox" wire:model="allowSelfApproval" class="rounded border-white/20 bg-ink-900">
                     <span>Allow submitter self-approval</span>
                 </label>
                 <label class="flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" wire:model="requiresClientApproval" class="rounded border-white/20 bg-surface-900">
+                    <input type="checkbox" wire:model="requiresClientApproval" class="rounded border-white/20 bg-ink-900">
                     <span>Requires external client approval</span>
                 </label>
             </div>
@@ -68,7 +68,7 @@
                         </div>
 
                         <label class="flex items-center gap-2 text-xs text-ink-300 cursor-pointer">
-                            <input type="checkbox" wire:model="stages.{{ $idx }}.is_client_stage" class="rounded border-white/20 bg-surface-900">
+                            <input type="checkbox" wire:model="stages.{{ $idx }}.is_client_stage" class="rounded border-white/20 bg-ink-900">
                             <span>External Client Stage</span>
                         </label>
                     </div>

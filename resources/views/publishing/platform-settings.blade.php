@@ -73,7 +73,7 @@
             <div class="flex items-center justify-between pt-2 border-t hairline">
                 <label class="flex items-center gap-2 text-xs text-ink-200 cursor-pointer">
                     <input type="hidden" name="is_enabled" value="0">
-                    <input type="checkbox" name="is_enabled" value="1" @checked($setting?->is_enabled ?? false) class="rounded border-white/20 bg-surface-900">
+                    <input type="checkbox" name="is_enabled" value="1" @checked($setting?->is_enabled ?? false) class="rounded border-white/20 bg-ink-900">
                     <span>Enable {{ $platform->label() }}</span>
                 </label>
                 <button type="submit" class="btn btn-primary btn-sm">Save</button>
