@@ -36,7 +36,7 @@ class GeminiProvider implements AIProviderInterface
         $curlOptions = defined('CURLOPT_IPRESOLVE') ? [CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4] : [];
 
         $response = Http::timeout($request->timeoutSeconds)
-            ->retry($maxRetries, 500, function ($exception) {
+            ->retry($maxRetries, fn (int $attempt) => $attempt * 1500, function ($exception) {
                 return $exception instanceof RequestException
                     && in_array($exception->response?->status(), [429, 500, 502, 503, 504], true);
             }, throw: false)
