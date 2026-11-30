@@ -6,40 +6,42 @@
 @section('content')
 <x-ui.breadcrumbs :items="[['label' => 'Dashboard', 'url' => route('dashboard')], ['label' => 'Google Drive']]" />
 
-<div class="row g-4">
-    <div class="col-lg-5">
+<div class="grid gap-6 lg:grid-cols-12">
+    <div class="lg:col-span-5">
         <x-ui.card title="Google Drive Connection" subtitle="Primary permanent media storage for {{ $organization->name }}." icon="hard-drive">
             @if (! $isConfigured)
-                <div class="alert alert-warning small">
-                    Set <code>GOOGLE_CLIENT_ID</code> and <code>GOOGLE_CLIENT_SECRET</code> in your <code>.env</code> file to enable OAuth 2.0 connection.
+                <div class="mb-4">
+                    <x-notice tone="warning" title="Configuration required">
+                        Set <code>GOOGLE_CLIENT_ID</code> and <code>GOOGLE_CLIENT_SECRET</code> in your <code>.env</code> file to enable OAuth 2.0 connection.
+                    </x-notice>
                 </div>
             @endif
 
             @if ($connection && $connection->isConnected())
-                <div class="border rounded p-3 mb-3">
-                    <div class="d-flex justify-content-between align-items-center mb-1">
-                        <span class="fw-semibold">{{ $connection->google_name ?? 'Google Account' }}</span>
-                        <span class="badge {{ $connection->status->badgeClass() }}">{{ $connection->status->label() }}</span>
+                <div class="rounded-xl border hairline bg-ink-950/60 p-4 mb-4 space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-sm font-semibold text-white">{{ $connection->google_name ?? 'Google Account' }}</span>
+                        <span class="badge {{ \App\Support\UiHelper::statusBadgeClass($connection->status->value) }}">{{ $connection->status->label() }}</span>
                     </div>
-                    <div class="text-body-secondary small">{{ $connection->google_email }}</div>
+                    <div class="text-xs text-ink-400">{{ $connection->google_email }}</div>
                     @if ($connection->root_folder_name)
-                        <div class="small mt-2">
-                            <strong>Root Folder:</strong> {{ $connection->root_folder_name }}
-                            <code class="ms-1 small">{{ $connection->root_folder_id }}</code>
+                        <div class="text-xs text-ink-300 pt-1">
+                            <strong class="text-white">Root Folder:</strong> {{ $connection->root_folder_name }}
+                            <code class="ml-1 text-volt-300">{{ $connection->root_folder_id }}</code>
                         </div>
                     @endif
                 </div>
 
                 @if ($canManage)
-                    <div class="d-flex flex-wrap gap-2">
+                    <div class="flex flex-wrap gap-2">
                         <form method="POST" action="{{ route('integrations.google-drive.connect') }}">
                             @csrf
-                            <button type="submit" class="btn btn-sm btn-outline-primary">Reconnect OAuth</button>
+                            <button type="submit" class="btn btn-outline btn-sm">Reconnect OAuth</button>
                         </form>
                         <form method="POST" action="{{ route('integrations.google-drive.disconnect') }}" onsubmit="return confirm('Disconnect Google Drive?');">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="btn btn-sm btn-outline-danger">Disconnect</button>
+                            <button type="submit" class="btn btn-danger btn-sm">Disconnect</button>
                         </form>
                     </div>
                 @endif
@@ -64,39 +66,35 @@
         </x-ui.card>
     </div>
 
-    <div class="col-lg-7 d-flex flex-column gap-4">
+    <div class="lg:col-span-7 space-y-6">
         @if ($connection && $connection->isConnected() && $canManage)
             <x-ui.card title="Root Folder Setup" subtitle="Select an existing Drive folder or create a new private root folder." icon="folder">
                 @if ($folderLoadError)
-                    <div class="alert alert-danger small">{{ $folderLoadError }}</div>
+                    <div class="mb-4"><x-notice tone="danger" title="Folder error">{{ $folderLoadError }}</x-notice></div>
                 @endif
 
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <form method="POST" action="{{ route('integrations.google-drive.create-root') }}" class="d-flex flex-column gap-2">
-                            @csrf
-                            <label class="form-label small fw-medium">Create New Root Folder</label>
-                            <input type="text" name="folder_name" class="form-control form-control-sm" value="AI Social Media Manager" required>
-                            <button type="submit" class="btn btn-sm btn-primary align-self-start">Create & Select</button>
-                        </form>
-                    </div>
+                <div class="grid gap-5 md:grid-cols-2">
+                    <form method="POST" action="{{ route('integrations.google-drive.create-root') }}" class="space-y-3">
+                        @csrf
+                        <label class="label">Create New Root Folder</label>
+                        <input type="text" name="folder_name" class="input" value="AI Social Media Manager" required>
+                        <button type="submit" class="btn btn-primary btn-sm">Create &amp; Select</button>
+                    </form>
 
-                    <div class="col-md-6">
-                        <form method="POST" action="{{ route('integrations.google-drive.select-root') }}" class="d-flex flex-column gap-2" id="selectRootForm">
-                            @csrf
-                            <label class="form-label small fw-medium">Or Select Existing Folder</label>
-                            <select name="folder_id" id="rootFolderSelect" class="form-select form-select-sm" onchange="document.getElementById('rootFolderNameInput').value = this.options[this.selectedIndex]?.dataset?.name || ''">
-                                <option value="">Choose a folder...</option>
-                                @foreach ($availableFolders as $folder)
-                                    <option value="{{ $folder['id'] }}" data-name="{{ $folder['name'] }}" @selected($connection->root_folder_id === $folder['id'])>
-                                        {{ $folder['name'] }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            <input type="hidden" name="folder_name" id="rootFolderNameInput" value="{{ $connection->root_folder_name }}">
-                            <button type="submit" class="btn btn-sm btn-outline-secondary align-self-start">Use Selected Folder</button>
-                        </form>
-                    </div>
+                    <form method="POST" action="{{ route('integrations.google-drive.select-root') }}" class="space-y-3" id="selectRootForm">
+                        @csrf
+                        <label class="label">Or Select Existing Folder</label>
+                        <select name="folder_id" id="rootFolderSelect" class="input" onchange="document.getElementById('rootFolderNameInput').value = this.options[this.selectedIndex]?.dataset?.name || ''">
+                            <option value="">Choose a folder...</option>
+                            @foreach ($availableFolders as $folder)
+                                <option value="{{ $folder['id'] }}" data-name="{{ $folder['name'] }}" @selected($connection->root_folder_id === $folder['id'])>
+                                    {{ $folder['name'] }}
+                                </option>
+                            @endforeach
+                        </select>
+                        <input type="hidden" name="folder_name" id="rootFolderNameInput" value="{{ $connection->root_folder_name }}">
+                        <button type="submit" class="btn btn-outline btn-sm">Use Selected Folder</button>
+                    </form>
                 </div>
             </x-ui.card>
         @endif
@@ -112,24 +110,24 @@
                 <x-ui.table :headers="['Brand', 'Provisioned Folders', 'Actions']">
                     @foreach ($brands as $brand)
                         <tr>
-                            <td class="fw-medium">{{ $brand->name }}</td>
-                            <td class="small">
+                            <td class="font-medium text-white">{{ $brand->name }}</td>
+                            <td class="text-xs">
                                 @if ($brand->googleDriveFolders->isEmpty())
-                                    <span class="text-body-secondary">Not provisioned</span>
+                                    <span class="text-ink-400">Not provisioned</span>
                                 @else
-                                    <span class="badge text-bg-success">{{ $brand->googleDriveFolders->count() }} folders ready</span>
+                                    <span class="badge badge-mint">{{ $brand->googleDriveFolders->count() }} folders ready</span>
                                 @endif
                             </td>
                             <td>
                                 @if ($canManage && $connection && $connection->isConnected() && $connection->root_folder_id)
                                     <form method="POST" action="{{ route('integrations.google-drive.provision-brand', $brand) }}">
                                         @csrf
-                                        <button type="submit" class="btn btn-sm btn-outline-primary">
+                                        <button type="submit" class="btn btn-outline btn-sm">
                                             {{ $brand->googleDriveFolders->isEmpty() ? 'Provision Folders' : 'Sync Subfolders' }}
                                         </button>
                                     </form>
                                 @else
-                                    <span class="text-body-secondary small">Requires connected Drive & root folder</span>
+                                    <span class="text-xs text-ink-500">Requires connected Drive &amp; root folder</span>
                                 @endif
                             </td>
                         </tr>
