@@ -10,90 +10,100 @@
     ['label' => $brand->name],
 ]" />
 
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
     <div>
-        <div class="d-flex align-items-center gap-2">
-            <h1 class="h4 fw-bold mb-0">{{ $brand->name }}</h1>
-            <span class="badge {{ $brand->is_active ? 'text-bg-success' : 'text-bg-secondary' }}">
+        <div class="flex items-center gap-2.5">
+            <h1 class="text-xl font-semibold text-white">{{ $brand->name }}</h1>
+            <span class="badge {{ $brand->is_active ? 'badge-mint' : 'badge-ink' }}">
                 {{ $brand->is_active ? 'Active' : 'Inactive' }}
             </span>
         </div>
-        <div class="text-body-secondary small">
-            {{ $brand->industry ?: 'No industry' }} • {{ $brand->timezone }}
-            @if ($brand->website) • <a href="{{ $brand->website }}" target="_blank" rel="noopener">{{ $brand->website }}</a> @endif
+        <div class="mt-1 text-xs text-ink-400">
+            {{ $brand->industry ?: 'No industry' }} · {{ $brand->timezone }}
+            @if ($brand->website)
+                · <a href="{{ $brand->website }}" target="_blank" rel="noopener" class="text-volt-300 hover:underline">{{ $brand->website }}</a>
+            @endif
         </div>
     </div>
 
-    <div class="d-flex flex-wrap gap-2">
+    <div class="flex flex-wrap items-center gap-2">
         @can('update', $brand)
-            <a href="{{ route('brands.edit', $brand) }}" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1">
-                <i data-lucide="edit-3"></i> Edit Brand
+            <a href="{{ route('brands.edit', $brand) }}" class="btn btn-outline btn-sm">
+                <i data-lucide="edit-3" class="size-3.5"></i> Edit Brand
             </a>
         @endcan
         @can('delete', $brand)
             <form method="POST" action="{{ route('brands.destroy', $brand) }}" onsubmit="return confirm('Archive this brand?');">
                 @csrf
                 @method('DELETE')
-                <button type="submit" class="btn btn-sm btn-outline-danger">Archive</button>
+                <button type="submit" class="btn btn-danger btn-sm">Archive</button>
             </form>
         @endcan
     </div>
 </div>
 
-<div class="row g-4 mb-4">
-    <div class="col-lg-6">
-        <x-ui.card title="Brand Profile & Voice" icon="sparkles">
-            <dl class="row mb-0 small g-2">
-                <dt class="col-sm-4 text-body-secondary">Overview</dt>
-                <dd class="col-sm-8">{{ $brand->business_overview ?: '—' }}</dd>
+<div class="grid gap-6 lg:grid-cols-2 mb-6">
+    <x-ui.card title="Brand Profile & Voice" icon="sparkles">
+        <dl class="divide-y divide-white/[0.06] text-sm">
+            <div class="py-3 first:pt-0 grid gap-1 sm:grid-cols-3 sm:gap-4">
+                <dt class="text-xs font-medium text-ink-400">Overview</dt>
+                <dd class="sm:col-span-2 text-ink-200 leading-relaxed">{{ $brand->business_overview ?: '—' }}</dd>
+            </div>
 
-                <dt class="col-sm-4 text-body-secondary">Target Audience</dt>
-                <dd class="col-sm-8">{{ $brand->target_audience ?: '—' }}</dd>
+            <div class="py-3 grid gap-1 sm:grid-cols-3 sm:gap-4">
+                <dt class="text-xs font-medium text-ink-400">Target Audience</dt>
+                <dd class="sm:col-span-2 text-ink-200 leading-relaxed">{{ $brand->target_audience ?: '—' }}</dd>
+            </div>
 
-                <dt class="col-sm-4 text-body-secondary">Personality</dt>
-                <dd class="col-sm-8">{{ $brand->brand_personality ?: '—' }}</dd>
+            <div class="py-3 grid gap-1 sm:grid-cols-3 sm:gap-4">
+                <dt class="text-xs font-medium text-ink-400">Personality</dt>
+                <dd class="sm:col-span-2 text-ink-200 leading-relaxed">{{ $brand->brand_personality ?: '—' }}</dd>
+            </div>
 
-                <dt class="col-sm-4 text-body-secondary">Tone</dt>
-                <dd class="col-sm-8">{{ $brand->communication_tone ?: '—' }}</dd>
+            <div class="py-3 grid gap-1 sm:grid-cols-3 sm:gap-4">
+                <dt class="text-xs font-medium text-ink-400">Tone</dt>
+                <dd class="sm:col-span-2 text-ink-200 leading-relaxed">{{ $brand->communication_tone ?: '—' }}</dd>
+            </div>
 
-                <dt class="col-sm-4 text-body-secondary">Objectives</dt>
-                <dd class="col-sm-8">{{ $brand->marketing_objectives ?: '—' }}</dd>
+            <div class="py-3 grid gap-1 sm:grid-cols-3 sm:gap-4">
+                <dt class="text-xs font-medium text-ink-400">Objectives</dt>
+                <dd class="sm:col-span-2 text-ink-200 leading-relaxed">{{ $brand->marketing_objectives ?: '—' }}</dd>
+            </div>
 
-                <dt class="col-sm-4 text-body-secondary">Languages</dt>
-                <dd class="col-sm-8">{{ !empty($brand->preferred_languages) ? implode(', ', $brand->preferred_languages) : '—' }}</dd>
+            <div class="py-3 grid gap-1 sm:grid-cols-3 sm:gap-4">
+                <dt class="text-xs font-medium text-ink-400">Languages</dt>
+                <dd class="sm:col-span-2 text-ink-200">{{ !empty($brand->preferred_languages) ? implode(', ', $brand->preferred_languages) : '—' }}</dd>
+            </div>
 
-                <dt class="col-sm-4 text-body-secondary">Restricted Topics</dt>
-                <dd class="col-sm-8">{{ !empty($brand->restricted_topics) ? implode(', ', $brand->restricted_topics) : 'None' }}</dd>
-            </dl>
-        </x-ui.card>
-    </div>
+            <div class="py-3 last:pb-0 grid gap-1 sm:grid-cols-3 sm:gap-4">
+                <dt class="text-xs font-medium text-ink-400">Restricted Topics</dt>
+                <dd class="sm:col-span-2 text-ink-200">{{ !empty($brand->restricted_topics) ? implode(', ', $brand->restricted_topics) : 'None' }}</dd>
+            </div>
+        </dl>
+    </x-ui.card>
 
-    <div class="col-lg-6">
-        <x-ui.card title="Google Drive Folders" icon="hard-drive">
-            <x-slot:actions>
-                <a href="{{ route('integrations.google-drive.index') }}" class="btn btn-sm btn-outline-secondary">Drive Settings</a>
-            </x-slot:actions>
-            @if ($brand->googleDriveFolders->isEmpty())
-                <x-ui.empty-state
-                    icon="folder"
-                    title="No Drive folders provisioned"
-                    description="Connect Google Drive in your organization settings to provision brand folders."
-                />
-            @else
-                <ul class="list-group list-group-flush">
-                    @foreach ($brand->googleDriveFolders as $folder)
-                        <li class="list-group-item px-0 d-flex justify-content-between align-items-center small">
-                            <span>{{ $folder->name }}</span>
-                            <span class="badge text-bg-light border">{{ $folder->folder_type }}</span>
-                        </li>
-                    @endforeach
-                </ul>
-            @endif
-        </x-ui.card>
-    </div>
+    <x-ui.card title="Google Drive Folders" icon="hard-drive" class="h-fit">
+        <x-slot:actions>
+            <a href="{{ route('integrations.google-drive.index') }}" class="btn btn-outline btn-sm">Drive Settings</a>
+        </x-slot:actions>
+        @if ($brand->googleDriveFolders->isEmpty())
+            <x-ui.empty-state
+                icon="folder"
+                title="No Drive folders provisioned"
+                description="Connect Google Drive in your organization settings to provision brand folders."
+            />
+        @else
+            <ul class="divide-y divide-white/[0.06]">
+                @foreach ($brand->googleDriveFolders as $folder)
+                    <li class="py-2.5 flex items-center justify-between gap-2 text-sm">
+                        <span class="text-ink-200">{{ $folder->name }}</span>
+                        <span class="badge badge-ink">{{ $folder->folder_type }}</span>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+    </x-ui.card>
 </div>
 
-<x-ui.card title="Brand Knowledge Base" subtitle="Manage isolated products, services, and brand guidelines." icon="book-open">
-    @livewire('brands.brand-knowledge-manager', ['brand' => $brand])
-</x-ui.card>
+@livewire('brands.brand-knowledge-manager', ['brand' => $brand])
 @endsection
