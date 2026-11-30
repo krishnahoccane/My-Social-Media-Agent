@@ -86,6 +86,11 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(\App\Models\SocialPublishingJob::class, \App\Policies\SocialPublishingJobPolicy::class);
         Gate::policy(\App\Models\SocialAnalyticsReport::class, \App\Policies\SocialAnalyticsReportPolicy::class);
 
+        // Explicit Livewire aliases so Linux case-sensitive filesystems resolve ai.* -> App\Livewire\AI\*
+        \Livewire\Livewire::component('ai.marketing-chat', \App\Livewire\AI\MarketingChat::class);
+        \Livewire\Livewire::component('ai.brand-memories-manager', \App\Livewire\AI\BrandMemoriesManager::class);
+        \Livewire\Livewire::component('ai.ai-tasks-manager', \App\Livewire\AI\AiTasksManager::class);
+
         View::composer('layouts.app', function ($view): void {
             $user = Auth::user();
             if (! $user) {
