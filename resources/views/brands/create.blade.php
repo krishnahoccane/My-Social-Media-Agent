@@ -14,8 +14,8 @@
     <form method="POST" action="{{ route('brands.store') }}" enctype="multipart/form-data">
         @csrf
         @include('brands._form')
-        <div class="d-flex justify-content-end gap-2 mt-4">
-            <a href="{{ route('brands.index') }}" class="btn btn-outline-secondary">Cancel</a>
+        <div class="flex items-center justify-end gap-3 mt-6 pt-5 border-t hairline">
+            <a href="{{ route('brands.index') }}" class="btn btn-outline">Cancel</a>
             <button type="submit" class="btn btn-primary">Create Brand</button>
         </div>
     </form>
