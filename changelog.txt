@@ -2,9 +2,19 @@
 AI SOCIAL MEDIA MANAGER - CHANGELOG
 ================================================================================
 
-Version: v1.8.0
+Version: v1.8.1
 Release Date: 2026-11-30
 Stack: Laravel 13, PHP 8.3+, Livewire 4, Blade, Tailwind CSS v4, Alpine.js, Vite
+
+--------------------------------------------------------------------------------
+v1.8.1 (2026-11-30)
+--------------------------------------------------------------------------------
+[Fix] Shared Hosting Redis Fallback & Build Versioning
+- Added automatic runtime fallback from redis to database for session, cache,
+  and queue drivers in AppServiceProvider when ext-redis is missing.
+- Updated InstallationService and RedisConnectionTester to require
+  extension_loaded('redis') before enabling Redis in .env.
+- Placed release zip in /build/v1.8.1.zip while preserving previous builds.
 
 --------------------------------------------------------------------------------
 v1.8.0 (2026-11-30)

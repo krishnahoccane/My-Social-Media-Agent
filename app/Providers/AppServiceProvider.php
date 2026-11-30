@@ -39,11 +39,26 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        if (! $this->app->runningUnitTests() && ! file_exists(storage_path('app/installed.lock'))) {
-            config([
-                'session.driver' => 'file',
-                'cache.default' => 'file',
-            ]);
+        if (! $this->app->runningUnitTests()) {
+            $installed = file_exists(storage_path('app/installed.lock'));
+            $redisUnavailable = config('database.redis.client', 'phpredis') === 'phpredis' && ! extension_loaded('redis');
+
+            if (! $installed) {
+                config([
+                    'session.driver' => 'file',
+                    'cache.default' => 'file',
+                ]);
+            } elseif ($redisUnavailable) {
+                if (config('session.driver') === 'redis') {
+                    config(['session.driver' => 'database']);
+                }
+                if (config('cache.default') === 'redis') {
+                    config(['cache.default' => 'database']);
+                }
+                if (config('queue.default') === 'redis') {
+                    config(['queue.default' => 'database']);
+                }
+            }
         }
 
         $this->app->bind(GoogleDriveGatewayInterface::class, GoogleApiDriveGateway::class);

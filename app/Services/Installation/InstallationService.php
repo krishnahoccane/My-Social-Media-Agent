@@ -40,7 +40,7 @@ class InstallationService
         }
 
         $redis = $payload['redis'];
-        $redisEnabled = (bool) ($redis['enabled'] ?? false);
+        $redisEnabled = (bool) ($redis['enabled'] ?? false) && extension_loaded('redis');
 
         $smtp = $payload['smtp'];
         $smtpEnabled = (bool) ($smtp['enabled'] ?? false) && ! empty($smtp['host']);

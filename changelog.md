@@ -1,5 +1,12 @@
 # Changelog — AI Social Media Manager
 
+## v1.8.1 (2026-11-30)
+
+### Shared Hosting / Redis & Packaging Fixes
+- Added automatic runtime fallback from `redis` to `database` for session, cache, and queue drivers in `AppServiceProvider` when the PHP `redis` (`phpredis`) extension is not installed, resolving `Class "Redis" not found` on shared cPanel servers.
+- Updated `InstallationService` and `RedisConnectionTester` so Redis is only enabled when `extension_loaded('redis')` is true.
+- Moved release build artifacts to `/build/` (`build/v1.8.1.zip`) while preserving previous builds.
+
 ## v1.8.0 (2026-11-30)
 
 ### Shared cPanel / Root Deployment & Fresh Install Bootstrap

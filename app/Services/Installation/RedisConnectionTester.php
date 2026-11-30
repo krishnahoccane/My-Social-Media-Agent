@@ -17,6 +17,13 @@ class RedisConnectionTester
         $password = $config['password'] ?? null;
         $database = (int) ($config['database'] ?? 0);
 
+        if (! extension_loaded('redis')) {
+            return [
+                'success' => false,
+                'message' => 'PHP Redis extension (phpredis) is not installed on this server. Keep Redis disabled to use the database driver.',
+            ];
+        }
+
         if (extension_loaded('redis')) {
             try {
                 $redis = new \Redis();
