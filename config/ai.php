@@ -8,7 +8,7 @@ return [
             'driver' => 'gemini',
             'api_key' => env('GEMINI_API_KEY'),
             'base_url' => env('GEMINI_BASE_URL', 'https://generativelanguage.googleapis.com/v1beta'),
-            'default_model' => env('GEMINI_DEFAULT_MODEL', 'gemini-2.5-flash'),
+            'default_model' => env('GEMINI_DEFAULT_MODEL', 'gemini-3.8-flash'),
             'timeout_seconds' => (int) env('AI_REQUEST_TIMEOUT', 60),
             'max_retries' => (int) env('AI_MAX_RETRIES', 2),
         ],
