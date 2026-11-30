@@ -33,12 +33,15 @@ class GeminiProvider implements AIProviderInterface
         $payload = $this->buildPayload($request);
         $maxRetries = (int) config('ai.providers.gemini.max_retries', 2);
 
+        $curlOptions = defined('CURLOPT_IPRESOLVE') ? [CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4] : [];
+
         $response = Http::timeout($request->timeoutSeconds)
             ->retry($maxRetries, 500, function ($exception) {
                 return $exception instanceof RequestException
                     && in_array($exception->response?->status(), [429, 500, 502, 503, 504], true);
             }, throw: false)
             ->withHeaders(['x-goog-api-key' => $apiKey])
+            ->withOptions(['curl' => $curlOptions])
             ->acceptJson()
             ->post($endpoint, $payload);
 
@@ -64,9 +67,11 @@ class GeminiProvider implements AIProviderInterface
         $endpoint = "{$baseUrl}/models/{$request->model}:streamGenerateContent?alt=sse";
         $payload = $this->buildPayload($request);
 
+        $curlOptions = defined('CURLOPT_IPRESOLVE') ? [CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4] : [];
+
         $response = Http::timeout($request->timeoutSeconds)
             ->withHeaders(['x-goog-api-key' => $apiKey])
-            ->withOptions(['stream' => true])
+            ->withOptions(['stream' => true, 'curl' => $curlOptions])
             ->post($endpoint, $payload);
 
         if ($response->failed()) {
