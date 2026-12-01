@@ -9,8 +9,17 @@ return [
             'api_key' => env('GEMINI_API_KEY'),
             'base_url' => env('GEMINI_BASE_URL', 'https://generativelanguage.googleapis.com/v1beta'),
             'default_model' => env('GEMINI_DEFAULT_MODEL', 'gemini-3.8-flash'),
+            'fallback_models' => [
+                'gemini-3.8-flash',
+                'gemini-flash-latest',
+                'gemini-3.8-pro',
+                'gemini-2.5-flash',
+                'gemini-2.5-pro',
+            ],
             'timeout_seconds' => (int) env('AI_REQUEST_TIMEOUT', 60),
             'max_retries' => (int) env('AI_MAX_RETRIES', 2),
+            'retry_wait_seconds' => (int) env('AI_RETRY_WAIT_SECONDS', 30),
+            'max_wait_cycles' => (int) env('AI_MAX_WAIT_CYCLES', 6),
         ],
     ],
 

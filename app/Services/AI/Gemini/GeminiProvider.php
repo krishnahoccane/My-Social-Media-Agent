@@ -29,29 +29,83 @@ class GeminiProvider implements AIProviderInterface
         }
 
         $baseUrl = rtrim($request->baseUrl ?: (string) config('ai.providers.gemini.base_url'), '/');
-        $endpoint = "{$baseUrl}/models/{$request->model}:generateContent";
         $payload = $this->buildPayload($request);
-        $maxRetries = (int) config('ai.providers.gemini.max_retries', 2);
+        $models = $this->candidateModels($request->model);
 
-        $response = Http::timeout($request->timeoutSeconds)
-            ->retry($maxRetries, fn (int $attempt) => $attempt * 1500, function ($exception) {
-                return $exception instanceof RequestException
-                    && in_array($exception->response?->status(), [429, 500, 502, 503, 504], true);
-            }, throw: false)
-            ->withHeaders(['x-goog-api-key' => $apiKey])
-            ->withOptions(['force_ip_resolve' => 'v4'])
-            ->acceptJson()
-            ->post($endpoint, $payload);
+        $waitSeconds = app()->runningUnitTests() ? 0 : (int) config('ai.providers.gemini.retry_wait_seconds', 30);
+        // Queue workers / CLI can wait multiple 30s cycles; web requests cap at 1 wait cycle (30s) to avoid HTTP gateway 524 timeouts.
+        $maxCycles = app()->runningUnitTests()
+            ? 2
+            : (app()->runningInConsole() ? max(1, (int) config('ai.providers.gemini.max_wait_cycles', 6)) : 2);
 
-        if ($response->failed()) {
-            $errorMessage = $response->json('error.message') ?? $response->body();
-            throw new RuntimeException("Gemini API request failed ({$response->status()}): {$errorMessage}");
+        $lastError = 'Gemini API request failed.';
+
+        for ($cycle = 1; $cycle <= $maxCycles; $cycle++) {
+            $sawTransient = false;
+
+            foreach ($models as $model) {
+                $endpoint = "{$baseUrl}/models/{$model}:generateContent";
+
+                try {
+                    $response = Http::timeout($request->timeoutSeconds)
+                        ->withHeaders(['x-goog-api-key' => $apiKey])
+                        ->withOptions(['force_ip_resolve' => 'v4'])
+                        ->acceptJson()
+                        ->post($endpoint, $payload);
+                } catch (\Throwable $e) {
+                    $sawTransient = true;
+                    $lastError = $e->getMessage();
+                    continue;
+                }
+
+                if ($response->successful()) {
+                    return $this->parser->parseGeminiResponse(
+                        $response->json() ?? [],
+                        $request->responseSchema !== null
+                    );
+                }
+
+                $status = $response->status();
+                $errorMessage = $response->json('error.message') ?? $response->body();
+                $lastError = "Gemini API request failed ({$status}): {$errorMessage}";
+
+                if (in_array($status, [404, 429, 500, 502, 503, 504], true)) {
+                    if ($status !== 404) {
+                        $sawTransient = true;
+                    }
+                    continue;
+                }
+
+                // Non-retryable error (e.g. 400 invalid key / unsupported region)
+                throw new RuntimeException($lastError);
+            }
+
+            if (! $sawTransient || $cycle >= $maxCycles) {
+                break;
+            }
+
+            if ($waitSeconds > 0) {
+                sleep($waitSeconds);
+            }
         }
 
-        return $this->parser->parseGeminiResponse(
-            $response->json() ?? [],
-            $request->responseSchema !== null
-        );
+        throw new RuntimeException($lastError);
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function candidateModels(string $primaryModel): array
+    {
+        $fallbacks = (array) config('ai.providers.gemini.fallback_models', [
+            'gemini-3.8-flash',
+            'gemini-flash-latest',
+            'gemini-3.8-pro',
+            'gemini-2.5-flash',
+            'gemini-2.5-pro',
+        ]);
+
+        return array_values(array_unique(array_filter(array_merge([$primaryModel], $fallbacks))));
     }
 
     public function stream(AIRequest $request, callable $onChunk): AIResponse

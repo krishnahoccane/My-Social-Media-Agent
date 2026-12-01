@@ -111,4 +111,44 @@ class GeminiProviderAndUsageTest extends TestCase
             'status' => 'failed',
         ]);
     }
+
+    public function test_gemini_provider_auto_switches_models_on_503_high_demand(): void
+    {
+        $user = User::factory()->create();
+        $org = app(OrganizationService::class)->createOrganization($user, ['name' => 'Fallback Org']);
+
+        AiProvider::create([
+            'organization_id' => $org->id,
+            'name' => 'Gemini Fallback Provider',
+            'driver' => 'gemini',
+            'api_key' => 'test-gemini-key',
+            'default_model' => 'gemini-3.8-flash',
+            'timeout_seconds' => 30,
+            'is_active' => true,
+        ]);
+
+        Http::fake([
+            '*/models/gemini-3.8-flash:generateContent' => Http::response([
+                'error' => ['message' => 'This model is currently experiencing high demand.'],
+            ], 503),
+            '*/models/gemini-flash-latest:generateContent' => Http::response([
+                'candidates' => [[
+                    'content' => ['parts' => [['text' => 'Recovered via fallback model.']]],
+                    'finishReason' => 'STOP',
+                ]],
+                'usageMetadata' => ['promptTokenCount' => 10, 'candidatesTokenCount' => 5],
+            ], 200),
+        ]);
+
+        $response = app(AIRequestHandler::class)->send(
+            organization: $org,
+            brand: null,
+            user: $user,
+            conversation: null,
+            systemInstruction: null,
+            messages: [['role' => 'user', 'content' => 'Hello']],
+        );
+
+        $this->assertSame('Recovered via fallback model.', $response->content);
+    }
 }
