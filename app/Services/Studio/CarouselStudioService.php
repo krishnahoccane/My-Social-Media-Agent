@@ -179,7 +179,13 @@ class CarouselStudioService
         $slides = is_array($data['slides'] ?? null) ? $data['slides'] : [];
 
         if ($slides === []) {
-            throw new \RuntimeException('AI did not return any carousel slides. Please try again.');
+            \Illuminate\Support\Facades\Log::warning('Carousel AI returned empty slides', [
+                'project_id' => $project->id,
+                'finish_reason' => $response->finishReason,
+                'content_preview' => mb_substr($response->content, 0, 500),
+            ]);
+
+            throw new \RuntimeException('AI did not return any carousel slides (' . $response->finishReason . '). Please try again.');
         }
 
         $carousel = $this->getOrCreateCarousel($project);

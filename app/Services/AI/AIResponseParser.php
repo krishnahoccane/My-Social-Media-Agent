@@ -18,6 +18,9 @@ class AIResponseParser
         $toolCalls = [];
 
         foreach ($parts as $part) {
+            if (! empty($part['thought'])) {
+                continue;
+            }
             if (isset($part['text'])) {
                 $textChunks[] = (string) $part['text'];
             }

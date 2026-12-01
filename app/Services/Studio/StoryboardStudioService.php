@@ -167,7 +167,13 @@ class StoryboardStudioService
         ));
 
         if ($scenes === []) {
-            throw new \RuntimeException('AI did not return any storyboard scenes. Please try again.');
+            \Illuminate\Support\Facades\Log::warning('Storyboard AI returned empty scenes', [
+                'project_id' => $project->id,
+                'finish_reason' => $response->finishReason,
+                'content_preview' => mb_substr($response->content, 0, 500),
+            ]);
+
+            throw new \RuntimeException('AI did not return any storyboard scenes (' . $response->finishReason . '). Please try again.');
         }
 
         $storyboard = $this->getOrCreateStoryboard($project);
