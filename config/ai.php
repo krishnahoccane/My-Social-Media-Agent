@@ -143,13 +143,21 @@ return [
 
     'image_generation' => [
         'default_provider' => env('AI_IMAGE_PROVIDER', 'cloudflare'),
-        'default_model' => env('AI_IMAGE_MODEL', '@cf/black-forest-labs/flux-1-schnell'),
+        'default_model' => env('AI_IMAGE_MODEL', '@cf/black-forest-labs/flux-2-klein-9b'),
         'cloudflare' => [
             'account_id' => env('CLOUDFLARE_ACCOUNT_ID'),
             'api_token' => env('CLOUDFLARE_API_TOKEN'),
             'base_url' => env('CLOUDFLARE_AI_BASE_URL', 'https://api.cloudflare.com/client/v4'),
         ],
         'supported_models' => [
+            '@cf/black-forest-labs/flux-2-klein-9b' => [
+                'label' => 'Flux.2 Klein 9B (Cloudflare Workers AI)',
+                'provider' => 'cloudflare',
+                'supports_negative_prompt' => false,
+                'supports_reference_image' => true,
+                'aspect_ratios' => ['1:1', '4:5', '9:16', '16:9', '3:2'],
+                'max_images' => 4,
+            ],
             '@cf/black-forest-labs/flux-1-schnell' => [
                 'label' => 'Flux.1 Schnell (Cloudflare Workers AI)',
                 'provider' => 'cloudflare',
