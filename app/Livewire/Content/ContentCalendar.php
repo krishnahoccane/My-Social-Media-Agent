@@ -16,6 +16,7 @@ use App\Services\Content\ContentCalendarService;
 use App\Services\Context\TenantContext;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Gate;
+use Livewire\Attributes\On;
 use Livewire\Component;
 use Throwable;
 
@@ -171,6 +172,12 @@ class ContentCalendar extends Component
         $entry = ContentCalendarEntry::forBrand($brand)->findOrFail($entryId);
         $calendarService->duplicateEntry($entry, auth()->user());
         $this->dispatch('toast', type: 'success', message: 'Entry duplicated.');
+    }
+
+    #[On('calendar-entry-deleted')]
+    public function refreshAfterDelete(): void
+    {
+        // Re-renders the calendar after DeleteCalendarEntryModal completes.
     }
 
     public function generateAiPlan(ContentPlanningAgent $agent): void

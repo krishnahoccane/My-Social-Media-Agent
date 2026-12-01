@@ -25,6 +25,14 @@
         <a href="{{ route('studio.from-calendar', $entry) }}" class="btn btn-primary btn-sm">
             <x-icon name="sparkles" class="size-3.5" /> Open in Content Studio
         </a>
+        <button
+            type="button"
+            x-data
+            @click="Livewire.dispatch('open-delete-calendar-entry', { entryId: {{ $entry->id }}, redirectToCalendar: true })"
+            class="btn btn-outline btn-sm text-coral-400"
+        >
+            <x-icon name="trash" class="size-3.5" /> Delete
+        </button>
         <a href="{{ route('content.calendar') }}" class="btn btn-outline btn-sm">Back to calendar</a>
     </x-slot:actions>
 </x-page-header>
@@ -76,4 +84,6 @@
         </ol>
     </div>
 </div>
+
+<livewire:content.delete-calendar-entry-modal />
 @endsection

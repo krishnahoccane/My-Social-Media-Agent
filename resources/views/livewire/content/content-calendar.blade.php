@@ -214,9 +214,19 @@
                             </div>
                             <div class="space-y-1">
                                 @foreach ($dayItems as $item)
-                                    <a href="{{ route('content.calendar.entry', $item) }}" class="block rounded-lg border border-white/[0.06] bg-ink-950/80 px-2 py-1 text-[11px] text-ink-200 hover:border-volt-500/40 truncate">
-                                        <span class="font-mono text-volt-300">{{ $item->platform->value }}</span> · {{ $item->title }}
-                                    </a>
+                                    <div class="group flex items-center justify-between gap-1 rounded-lg border border-white/[0.06] bg-ink-950/80 px-2 py-1 text-[11px] text-ink-200 hover:border-volt-500/40">
+                                        <a href="{{ route('content.calendar.entry', $item) }}" class="truncate flex-1 min-w-0">
+                                            <span class="font-mono text-volt-300">{{ $item->platform->value }}</span> · {{ $item->title }}
+                                        </a>
+                                        <button
+                                            type="button"
+                                            wire:click="$dispatch('open-delete-calendar-entry', { entryId: {{ $item->id }} })"
+                                            title="Delete entry"
+                                            class="opacity-0 group-hover:opacity-100 text-ink-500 hover:text-coral-400 shrink-0 transition"
+                                        >
+                                            <x-icon name="trash" class="size-3" />
+                                        </button>
+                                    </div>
                                 @endforeach
                             </div>
                         </div>
@@ -239,9 +249,10 @@
                                         <td class="text-xs text-ink-300">{{ $entry->platform->label() }}</td>
                                         <td class="text-xs text-ink-400">{{ $entry->content_format->label() }}</td>
                                         <td><span class="badge {{ \App\Support\UiHelper::statusBadgeClass($entry->planning_status->value) }}">{{ $entry->planning_status->label() }}</span></td>
-                                        <td class="text-right">
+                                        <td class="text-right whitespace-nowrap">
                                             <button type="button" wire:click="openEntryForm({{ $entry->id }})" class="btn btn-ghost btn-sm">Edit</button>
                                             <button type="button" wire:click="duplicateEntry({{ $entry->id }})" class="btn btn-ghost btn-sm">Duplicate</button>
+                                            <button type="button" wire:click="$dispatch('open-delete-calendar-entry', { entryId: {{ $entry->id }} })" class="btn btn-ghost btn-sm text-coral-400 hover:text-coral-300">Delete</button>
                                         </td>
                                     </tr>
                                 @endforeach
@@ -252,4 +263,6 @@
             @endif
         </div>
     @endif
+
+    <livewire:content.delete-calendar-entry-modal />
 </div>
