@@ -110,10 +110,12 @@ class ImageGenerationManager
         }
 
         $lastError = null;
+        $attemptedModels = [];
         $startedAt = microtime(true);
 
         foreach ($candidates as $candidate) {
             $model = $candidate['model'];
+            $attemptedModels[] = $model;
             $providerInstance = $candidate['provider'];
             $caps = $candidate['capabilities'];
             $attemptStart = microtime(true);
@@ -189,6 +191,12 @@ class ImageGenerationManager
             }
         }
 
+        $summary = 'Tried models: ' . implode(', ', $attemptedModels) . '.';
+        if (! $resolved['has_cloudflare']) {
+            $summary .= ' Cloudflare Workers AI was skipped (Account ID / API Token not configured in Image Provider settings or .env).';
+        }
+        $finalMessage = $summary . ' Last error: ' . ($lastError?->getMessage() ?? 'All image generation models failed.');
+
         $durationMs = (int) round((microtime(true) - $startedAt) * 1000);
         $this->usageTracker->record(
             organization: $organization,
@@ -201,10 +209,10 @@ class ImageGenerationManager
             outputTokens: 0,
             durationMs: $durationMs,
             status: 'failed',
-            errorDetails: $lastError?->getMessage() ?? 'All image generation models failed.',
+            errorDetails: $finalMessage,
         );
 
-        throw $lastError ?? new RuntimeException('All configured image generation models failed.');
+        throw new RuntimeException($finalMessage, 0, $lastError);
     }
 
     /**
