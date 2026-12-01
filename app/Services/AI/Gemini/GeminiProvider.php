@@ -99,10 +99,10 @@ class GeminiProvider implements AIProviderInterface
     {
         $fallbacks = (array) config('ai.providers.gemini.fallback_models', [
             'gemini-3.8-flash',
+            'gemini-3-flash-preview',
             'gemini-flash-latest',
+            'gemini-3.1-pro-preview',
             'gemini-3.8-pro',
-            'gemini-2.5-flash',
-            'gemini-2.5-pro',
         ]);
 
         return array_values(array_unique(array_filter(array_merge([$primaryModel], $fallbacks))));

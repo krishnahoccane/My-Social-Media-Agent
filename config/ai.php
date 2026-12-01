@@ -11,10 +11,10 @@ return [
             'default_model' => env('GEMINI_DEFAULT_MODEL', 'gemini-3.8-flash'),
             'fallback_models' => [
                 'gemini-3.8-flash',
+                'gemini-3-flash-preview',
                 'gemini-flash-latest',
+                'gemini-3.1-pro-preview',
                 'gemini-3.8-pro',
-                'gemini-2.5-flash',
-                'gemini-2.5-pro',
             ],
             'timeout_seconds' => (int) env('AI_REQUEST_TIMEOUT', 60),
             'max_retries' => (int) env('AI_MAX_RETRIES', 2),

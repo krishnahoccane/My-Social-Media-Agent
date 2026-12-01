@@ -131,6 +131,9 @@ class GeminiProviderAndUsageTest extends TestCase
             '*/models/gemini-3.8-flash:generateContent' => Http::response([
                 'error' => ['message' => 'This model is currently experiencing high demand.'],
             ], 503),
+            '*/models/gemini-3-flash-preview:generateContent' => Http::response([
+                'error' => ['message' => 'Model overloaded.'],
+            ], 503),
             '*/models/gemini-flash-latest:generateContent' => Http::response([
                 'candidates' => [[
                     'content' => ['parts' => [['text' => 'Recovered via fallback model.']]],
@@ -138,6 +141,9 @@ class GeminiProviderAndUsageTest extends TestCase
                 ]],
                 'usageMetadata' => ['promptTokenCount' => 10, 'candidatesTokenCount' => 5],
             ], 200),
+            'generativelanguage.googleapis.com/*' => Http::response([
+                'error' => ['message' => 'Unexpected fallback'],
+            ], 503),
         ]);
 
         $response = app(AIRequestHandler::class)->send(
