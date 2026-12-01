@@ -169,6 +169,15 @@ class GoogleApiDriveGateway implements GoogleDriveGatewayInterface
         ];
     }
 
+    public function deleteFile(string $accessToken, string $fileId): void
+    {
+        $client = $this->makeClient();
+        $client->setAccessToken(['access_token' => $accessToken]);
+
+        $drive = new Drive($client);
+        $drive->files->delete($fileId);
+    }
+
     public function revokeToken(string $token): void
     {
         $client = $this->makeClient();

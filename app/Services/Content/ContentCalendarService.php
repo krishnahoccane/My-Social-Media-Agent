@@ -6,16 +6,25 @@ use App\Enums\ContentFormat;
 use App\Enums\ContentObjective;
 use App\Enums\ContentPlanningStatus;
 use App\Enums\SocialPlatform;
+use App\Models\ApprovalSubmission;
 use App\Models\Brand;
 use App\Models\ContentBatch;
 use App\Models\ContentCalendarEntry;
 use App\Models\ContentCalendarEntryRevision;
 use App\Models\ContentPillar;
+use App\Models\ContentStudioAsset;
+use App\Models\ContentStudioProject;
+use App\Models\SocialPublishingJob;
+use App\Models\SocialPublishingMedia;
 use App\Models\User;
 use App\Services\Activity\ActivityLogger;
+use App\Services\GoogleDrive\GoogleDriveService;
 use Carbon\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use InvalidArgumentException;
+use Throwable;
 
 class ContentCalendarService
 {
@@ -262,6 +271,184 @@ class ContentCalendarService
         }
 
         return $batch->id;
+    }
+
+    /**
+     * @return array{studio_projects: int, assets_and_images: int, scheduled_posts: int, drive_files: int}
+     */
+    public function connectedDeletionCounts(ContentCalendarEntry $entry): array
+    {
+        $related = $this->resolveConnectedRecords($entry);
+
+        return [
+            'studio_projects' => $related['projects']->count(),
+            'assets_and_images' => $related['assets']->count(),
+            'scheduled_posts' => $related['publishingJobs']->count(),
+            'drive_files' => count($related['driveFileIds']),
+        ];
+    }
+
+    /**
+     * @param  array{
+     *   delete_studio_projects?: bool,
+     *   delete_assets_and_images?: bool,
+     *   delete_scheduled_posts?: bool,
+     *   delete_drive_files?: bool
+     * }  $options
+     */
+    public function deleteEntryWithConnected(ContentCalendarEntry $entry, array $options = [], ?User $actor = null): void
+    {
+        $deleteProjects = (bool) ($options['delete_studio_projects'] ?? false);
+        $deleteAssets = (bool) ($options['delete_assets_and_images'] ?? false);
+        $deletePosts = (bool) ($options['delete_scheduled_posts'] ?? false);
+        $deleteDriveFiles = (bool) ($options['delete_drive_files'] ?? false);
+
+        $related = $this->resolveConnectedRecords($entry);
+        $organization = $entry->brand()->with('organization.googleDriveConnection')->first()?->organization;
+
+        if ($deleteDriveFiles && $organization && $related['driveFileIds'] !== []) {
+            $driveService = app(GoogleDriveService::class);
+            foreach ($related['driveFileIds'] as $fileId) {
+                try {
+                    $driveService->deleteFile($organization, $fileId);
+                } catch (Throwable) {
+                    // Continue cleanup if an archived Drive file was already removed externally.
+                }
+            }
+        }
+
+        DB::transaction(function () use ($entry, $related, $deleteProjects, $deleteAssets, $deletePosts, $actor): void {
+            if ($deleteAssets) {
+                $projectIds = $related['projects']->pluck('id')->all();
+                if ($projectIds !== []) {
+                    ContentStudioProject::whereIn('id', $projectIds)->update(['primary_asset_id' => null]);
+                }
+
+                foreach ($related['assets'] as $asset) {
+                    if ($asset->temp_local_path) {
+                        Storage::disk('local')->delete($asset->temp_local_path);
+                    }
+                    $asset->delete();
+                }
+
+                foreach ($related['publishingMedia'] as $media) {
+                    if ($media->temp_local_path) {
+                        Storage::disk('local')->delete($media->temp_local_path);
+                    }
+                    $media->delete();
+                }
+            }
+
+            if ($deleteProjects) {
+                $projectIds = $related['projects']->pluck('id')->all();
+                if (! $deleteAssets && $projectIds !== []) {
+                    ContentStudioAsset::whereIn('content_studio_project_id', $projectIds)
+                        ->update(['content_studio_project_id' => null]);
+                }
+
+                foreach ($related['projects'] as $project) {
+                    $project->delete();
+                }
+            } elseif ($related['projects']->isNotEmpty()) {
+                ContentStudioProject::whereIn('id', $related['projects']->pluck('id')->all())
+                    ->update(['content_calendar_entry_id' => null]);
+            }
+
+            if ($deletePosts) {
+                foreach ($related['publishingJobs'] as $job) {
+                    $destIds = $job->destinations()->pluck('id')->all();
+                    if ($destIds !== []) {
+                        SocialPublishingMedia::whereIn('social_publishing_destination_id', $destIds)->delete();
+                        $job->destinations()->delete();
+                    }
+                    $job->delete();
+                }
+
+                foreach ($related['submissions'] as $submission) {
+                    $submission->delete();
+                }
+            } else {
+                if ($related['publishingJobs']->isNotEmpty()) {
+                    SocialPublishingJob::whereIn('id', $related['publishingJobs']->pluck('id')->all())
+                        ->update(['content_calendar_entry_id' => null]);
+                }
+                if ($related['submissions']->isNotEmpty()) {
+                    ApprovalSubmission::whereIn('id', $related['submissions']->pluck('id')->all())
+                        ->update(['content_calendar_entry_id' => null]);
+                }
+            }
+
+            $title = $entry->title;
+            $brand = $entry->brand;
+            $entry->delete();
+
+            if ($brand) {
+                $this->activityLogger->log(
+                    $brand->organization,
+                    'content_calendar.deleted',
+                    "Deleted calendar entry '{$title}'.",
+                    $actor,
+                    $brand,
+                    $entry
+                );
+            }
+        });
+    }
+
+    /**
+     * @return array{
+     *   projects: Collection<int, ContentStudioProject>,
+     *   assets: Collection<int, ContentStudioAsset>,
+     *   submissions: Collection<int, ApprovalSubmission>,
+     *   publishingJobs: Collection<int, SocialPublishingJob>,
+     *   publishingMedia: Collection<int, SocialPublishingMedia>,
+     *   driveFileIds: list<string>
+     * }
+     */
+    protected function resolveConnectedRecords(ContentCalendarEntry $entry): array
+    {
+        $projects = ContentStudioProject::where('content_calendar_entry_id', $entry->id)->get();
+        $projectIds = $projects->pluck('id')->all();
+
+        $assets = $projectIds !== []
+            ? ContentStudioAsset::whereIn('content_studio_project_id', $projectIds)->get()
+            : collect();
+
+        $submissions = ApprovalSubmission::where('content_calendar_entry_id', $entry->id)->get();
+        $submissionIds = $submissions->pluck('id')->all();
+
+        $publishingJobs = SocialPublishingJob::where(function ($q) use ($entry, $submissionIds): void {
+            $q->where('content_calendar_entry_id', $entry->id);
+            if ($submissionIds !== []) {
+                $q->orWhereIn('approval_submission_id', $submissionIds);
+            }
+        })->with('destinations')->get();
+
+        $destinationIds = $publishingJobs
+            ->flatMap(fn (SocialPublishingJob $job) => $job->destinations->pluck('id'))
+            ->unique()
+            ->values()
+            ->all();
+
+        $publishingMedia = $destinationIds !== []
+            ? SocialPublishingMedia::whereIn('social_publishing_destination_id', $destinationIds)->get()
+            : collect();
+
+        $driveFileIds = $assets->pluck('drive_file_id')
+            ->merge($publishingMedia->pluck('drive_file_id'))
+            ->filter(fn ($id) => is_string($id) && $id !== '')
+            ->unique()
+            ->values()
+            ->all();
+
+        return [
+            'projects' => $projects,
+            'assets' => $assets,
+            'submissions' => $submissions,
+            'publishingJobs' => $publishingJobs,
+            'publishingMedia' => $publishingMedia,
+            'driveFileIds' => $driveFileIds,
+        ];
     }
 
     protected function recordRevision(ContentCalendarEntry $entry, ?User $actor, string $summary): void

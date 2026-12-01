@@ -677,4 +677,28 @@ class GoogleDriveService
             $targetFolder->drive_folder_id
         );
     }
+
+    public function deleteFile(Organization $organization, string $fileId): void
+    {
+        if ($fileId === '') {
+            return;
+        }
+
+        $connection = $organization->googleDriveConnection;
+        if (! $connection || ! $connection->isConnected()) {
+            return;
+        }
+
+        $connection = $this->ensureValidAccessToken($connection);
+
+        if (method_exists($this->gateway, 'deleteFile')) {
+            try {
+                $this->gateway->deleteFile($connection->access_token, $fileId);
+            } catch (Throwable $e) {
+                if (! str_contains($e->getMessage(), '404') && ! str_contains(strtolower($e->getMessage()), 'not found')) {
+                    throw $e;
+                }
+            }
+        }
+    }
 }
