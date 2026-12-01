@@ -45,7 +45,7 @@ class GeminiConfigurationService
 
         $model = $requestedModel
             ?: $provider?->default_model
-            ?: ($fallback['default_model'] ?? 'gemini-3.8-flash');
+            ?: ($fallback['default_model'] ?? 'gemini-3.5-flash-lite');
 
         $modelSetting = $provider
             ? $provider->modelSettings()->where('model_name', $model)->where('is_active', true)->first()
