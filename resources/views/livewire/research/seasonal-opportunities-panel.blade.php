@@ -22,29 +22,31 @@
 
         @if ($showCustomForm)
             <x-ui.card title="Add Custom Event / Occasion">
-                <form wire:submit="createCustom" class="grid gap-4 md:grid-cols-12">
-                    <div class="md:col-span-5">
-                        <label class="label">Event Name</label>
-                        <input type="text" wire:model="eventName" class="input">
+                <form wire:submit="createCustom" class="space-y-4">
+                    <div class="grid gap-4 md:grid-cols-12">
+                        <div class="md:col-span-5">
+                            <label class="label">Event Name</label>
+                            <input type="text" wire:model="eventName" class="input">
+                        </div>
+                        <div class="md:col-span-3">
+                            <label class="label">Start Date</label>
+                            <input type="date" wire:model="startsOn" class="input">
+                        </div>
+                        <div class="md:col-span-4">
+                            <label class="label">Region</label>
+                            <input type="text" wire:model="countryOrRegion" class="input">
+                        </div>
                     </div>
-                    <div class="md:col-span-3">
-                        <label class="label">Start Date</label>
-                        <input type="date" wire:model="startsOn" class="input">
-                    </div>
-                    <div class="md:col-span-4">
-                        <label class="label">Region</label>
-                        <input type="text" wire:model="countryOrRegion" class="input">
-                    </div>
-                    <div class="md:col-span-12">
+                    <div>
                         <label class="label">Marketing Opportunity</label>
                         <textarea wire:model="marketingOpportunity" rows="2" class="input"></textarea>
                     </div>
-                    <div class="md:col-span-12 flex flex-wrap justify-between items-center gap-3">
+                    <div class="flex flex-wrap justify-between items-center gap-3">
                         <label class="inline-flex items-center gap-2 text-xs text-ink-200 cursor-pointer">
                             <input type="checkbox" wire:model="isRecurring" class="size-4 rounded border-white/20 bg-ink-950 text-volt-500">
                             <span>Recurring annual event</span>
                         </label>
-                        <button type="submit" class="btn btn-primary btn-sm">Save Event</button>
+                        <button type="submit" class="btn btn-primary btn-sm whitespace-nowrap">Save Event</button>
                     </div>
                 </form>
             </x-ui.card>
