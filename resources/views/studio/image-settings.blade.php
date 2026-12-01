@@ -25,11 +25,11 @@
             </div>
 
             <div>
-                <label class="label">Default Model</label>
+                <label class="label">Default Model (falls back across all configured models automatically)</label>
                 <select name="default_model" class="input">
-                    @foreach($models as $modelKey => $modelLabel)
-                        <option value="{{ $modelKey }}" @selected(old('default_model', $setting?->default_model ?? 'imagen-3.0-generate-002') === $modelKey)>
-                            {{ is_string($modelLabel) ? $modelLabel : $modelKey }} ({{ $modelKey }})
+                    @foreach($models as $modelKey => $modelMeta)
+                        <option value="{{ $modelKey }}" @selected(old('default_model', $setting?->default_model ?? config('ai.image_generation.default_model')) === $modelKey)>
+                            {{ is_array($modelMeta) ? ($modelMeta['label'] ?? $modelKey) : $modelMeta }} ({{ $modelKey }})
                         </option>
                     @endforeach
                 </select>
@@ -38,10 +38,24 @@
         </div>
 
         <div>
-            <label class="label">API Key (optional override — encrypted at rest)</label>
+            <label class="label">Gemini API Key (optional override — encrypted at rest)</label>
             <input type="password" name="api_key" value="" class="input" placeholder="{{ $setting?->api_key ? '•••••••••••• (leave blank to keep existing)' : 'Uses active Gemini provider key if blank' }}">
             <p class="mt-1 text-xs text-ink-500">Leave blank to reuse your configured Gemini AI provider key or keep the saved key.</p>
             @error('api_key') <p class="mt-1 text-xs text-red-400">{{ $message }}</p> @enderror
+        </div>
+
+        <div class="border-t hairline pt-4 grid gap-4 sm:grid-cols-2">
+            <div>
+                <label class="label">Cloudflare Account ID</label>
+                <input type="text" name="cloudflare_account_id" value="{{ old('cloudflare_account_id', $setting?->cloudflare_account_id) }}" class="input" placeholder="e.g. 9f3c... (or CLOUDFLARE_ACCOUNT_ID in .env)">
+                @error('cloudflare_account_id') <p class="mt-1 text-xs text-red-400">{{ $message }}</p> @enderror
+            </div>
+
+            <div>
+                <label class="label">Cloudflare Workers AI API Token (encrypted at rest)</label>
+                <input type="password" name="cloudflare_api_token" value="" class="input" placeholder="{{ $setting?->cloudflare_api_token ? '•••••••••••• (leave blank to keep existing)' : 'Uses CLOUDFLARE_API_TOKEN in .env if blank' }}">
+                @error('cloudflare_api_token') <p class="mt-1 text-xs text-red-400">{{ $message }}</p> @enderror
+            </div>
         </div>
 
         <div class="grid gap-4 sm:grid-cols-2">

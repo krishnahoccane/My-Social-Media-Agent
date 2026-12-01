@@ -45,6 +45,7 @@ class GeminiImageGenerationProvider implements ImageGenerationProviderInterface
         if (str_starts_with($model, 'imagen-')) {
             $response = Http::timeout($timeout)
                 ->withHeaders(['x-goog-api-key' => $apiKey])
+                ->withOptions(['force_ip_resolve' => 'v4'])
                 ->acceptJson()
                 ->post("{$baseUrl}/models/{$model}:predict", [
                     'instances' => [['prompt' => $options['prompt']]],
@@ -72,6 +73,10 @@ class GeminiImageGenerationProvider implements ImageGenerationProviderInterface
                 }
             }
 
+            if ($results === []) {
+                throw new RuntimeException("Model '{$model}' returned no images.");
+            }
+
             return $results;
         }
 
@@ -88,6 +93,7 @@ class GeminiImageGenerationProvider implements ImageGenerationProviderInterface
 
         $response = Http::timeout($timeout)
             ->withHeaders(['x-goog-api-key' => $apiKey])
+            ->withOptions(['force_ip_resolve' => 'v4'])
             ->acceptJson()
             ->post("{$baseUrl}/models/{$model}:generateContent", [
                 'contents' => [['role' => 'user', 'parts' => $parts]],
@@ -108,6 +114,10 @@ class GeminiImageGenerationProvider implements ImageGenerationProviderInterface
                     'dimensions' => null,
                 ];
             }
+        }
+
+        if ($results === []) {
+            throw new RuntimeException("Model '{$model}' returned no image data.");
         }
 
         return $results;

@@ -126,22 +126,31 @@ class ContentStudioController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'default_model' => ['required', 'string', 'max:128'],
             'api_key' => ['nullable', 'string', 'max:500'],
+            'cloudflare_account_id' => ['nullable', 'string', 'max:128'],
+            'cloudflare_api_token' => ['nullable', 'string', 'max:500'],
             'max_images_per_request' => ['required', 'integer', 'min:1', 'max:4'],
             'max_file_size_mb' => ['required', 'integer', 'min:1', 'max:25'],
             'is_active' => ['nullable', 'boolean'],
         ]);
 
         $setting = ImageProviderSetting::whereNull('organization_id')->first();
+        $defaultModel = $validated['default_model'];
+        $providerKey = str_starts_with($defaultModel, '@cf/') ? 'cloudflare' : 'gemini_imagen';
+
         $attrs = [
-            'provider_key' => 'gemini_imagen',
+            'provider_key' => $providerKey,
             'name' => $validated['name'],
-            'default_model' => $validated['default_model'],
+            'default_model' => $defaultModel,
+            'cloudflare_account_id' => $validated['cloudflare_account_id'] ?? $setting?->cloudflare_account_id,
             'max_images_per_request' => $validated['max_images_per_request'],
             'max_file_size_mb' => $validated['max_file_size_mb'],
             'is_active' => $request->boolean('is_active', true),
         ];
         if (! empty($validated['api_key'])) {
             $attrs['api_key'] = $validated['api_key'];
+        }
+        if (! empty($validated['cloudflare_api_token'])) {
+            $attrs['cloudflare_api_token'] = $validated['cloudflare_api_token'];
         }
 
         if ($setting) {

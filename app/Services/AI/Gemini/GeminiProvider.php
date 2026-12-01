@@ -13,8 +13,11 @@ use RuntimeException;
 class GeminiProvider implements AIProviderInterface
 {
     public function __construct(
-        protected AIResponseParser $parser
-    ) {}
+        protected AIResponseParser $parser,
+        protected ?GeminiModelRouter $router = null
+    ) {
+        $this->router ??= new GeminiModelRouter();
+    }
 
     public function driver(): string
     {
@@ -29,8 +32,6 @@ class GeminiProvider implements AIProviderInterface
         }
 
         $baseUrl = rtrim($request->baseUrl ?: (string) config('ai.providers.gemini.base_url'), '/');
-        $payload = $this->buildPayload($request);
-        $models = $this->candidateModels($request->model);
 
         $waitSeconds = app()->runningUnitTests() ? 0 : (int) config('ai.providers.gemini.retry_wait_seconds', 30);
         // Queue workers / CLI can wait multiple 30s cycles; web requests cap at 1 wait cycle (30s) to avoid HTTP gateway 524 timeouts.
@@ -42,9 +43,12 @@ class GeminiProvider implements AIProviderInterface
 
         for ($cycle = 1; $cycle <= $maxCycles; $cycle++) {
             $sawTransient = false;
+            $models = $this->candidateModels($request);
 
             foreach ($models as $model) {
                 $endpoint = "{$baseUrl}/models/{$model}:generateContent";
+                $payload = $this->buildPayload($request, $model);
+                $this->router->recordRequest($model);
 
                 try {
                     $response = Http::timeout($request->timeoutSeconds)
@@ -70,6 +74,7 @@ class GeminiProvider implements AIProviderInterface
                 $lastError = "Gemini API request failed ({$status}): {$errorMessage}";
 
                 if (in_array($status, [404, 429, 500, 502, 503, 504], true)) {
+                    $this->router->markFailure($model, $status, (string) $errorMessage);
                     if ($status !== 404) {
                         $sawTransient = true;
                     }
@@ -95,17 +100,9 @@ class GeminiProvider implements AIProviderInterface
     /**
      * @return list<string>
      */
-    protected function candidateModels(string $primaryModel): array
+    protected function candidateModels(AIRequest $request): array
     {
-        $fallbacks = (array) config('ai.providers.gemini.fallback_models', [
-            'gemini-3.8-flash',
-            'gemini-3-flash-preview',
-            'gemini-flash-latest',
-            'gemini-3.1-pro-preview',
-            'gemini-3.8-pro',
-        ]);
-
-        return array_values(array_unique(array_filter(array_merge([$primaryModel], $fallbacks))));
+        return $this->router->candidatesForRequest($request);
     }
 
     public function stream(AIRequest $request, callable $onChunk): AIResponse
@@ -116,17 +113,40 @@ class GeminiProvider implements AIProviderInterface
         }
 
         $baseUrl = rtrim($request->baseUrl ?: (string) config('ai.providers.gemini.base_url'), '/');
-        $endpoint = "{$baseUrl}/models/{$request->model}:streamGenerateContent?alt=sse";
-        $payload = $this->buildPayload($request);
+        $models = $this->candidateModels($request);
 
-        $response = Http::timeout($request->timeoutSeconds)
-            ->withHeaders(['x-goog-api-key' => $apiKey])
-            ->withOptions(['stream' => true, 'force_ip_resolve' => 'v4'])
-            ->post($endpoint, $payload);
+        $response = null;
+        $lastError = 'Gemini streaming request failed.';
 
-        if ($response->failed()) {
-            $errorMessage = $response->json('error.message') ?? $response->body();
-            throw new RuntimeException("Gemini streaming request failed ({$response->status()}): {$errorMessage}");
+        foreach ($models as $model) {
+            $endpoint = "{$baseUrl}/models/{$model}:streamGenerateContent?alt=sse";
+            $payload = $this->buildPayload($request, $model);
+            $this->router->recordRequest($model);
+
+            $attempt = Http::timeout($request->timeoutSeconds)
+                ->withHeaders(['x-goog-api-key' => $apiKey])
+                ->withOptions(['stream' => true, 'force_ip_resolve' => 'v4'])
+                ->post($endpoint, $payload);
+
+            if ($attempt->successful()) {
+                $response = $attempt;
+                break;
+            }
+
+            $status = $attempt->status();
+            $errorMessage = $attempt->json('error.message') ?? $attempt->body();
+            $lastError = "Gemini streaming request failed ({$status}): {$errorMessage}";
+
+            if (in_array($status, [404, 429, 500, 502, 503, 504], true)) {
+                $this->router->markFailure($model, $status, (string) $errorMessage);
+                continue;
+            }
+
+            throw new RuntimeException($lastError);
+        }
+
+        if (! $response) {
+            throw new RuntimeException($lastError);
         }
 
         $body = $response->toPsrResponse()->getBody();
@@ -186,16 +206,24 @@ class GeminiProvider implements AIProviderInterface
     /**
      * @return array<string, mixed>
      */
-    protected function buildPayload(AIRequest $request): array
+    protected function buildPayload(AIRequest $request, ?string $model = null): array
     {
+        $targetModel = $model ?? $request->model;
+        $supportsSystem = $this->router->supportsSystemInstruction($targetModel);
         $contents = [];
+        $systemPrepended = false;
 
         foreach ($request->messages as $msg) {
             $role = $msg['role'] === 'assistant' ? 'model' : ($msg['role'] === 'tool' ? 'user' : 'user');
             $parts = [];
 
             if (! empty($msg['content'])) {
-                $parts[] = ['text' => (string) $msg['content']];
+                $text = (string) $msg['content'];
+                if ($request->systemInstruction && ! $supportsSystem && ! $systemPrepended && $role === 'user') {
+                    $text = "[Instructions]\n{$request->systemInstruction}\n\n[User]\n{$text}";
+                    $systemPrepended = true;
+                }
+                $parts[] = ['text' => $text];
             }
 
             if (! empty($msg['tool_calls'])) {
@@ -236,10 +264,15 @@ class GeminiProvider implements AIProviderInterface
             ],
         ];
 
-        if ($request->systemInstruction) {
+        if ($request->systemInstruction && $supportsSystem) {
             $payload['systemInstruction'] = [
                 'parts' => [['text' => $request->systemInstruction]],
             ];
+        } elseif ($request->systemInstruction && ! $supportsSystem && ! $systemPrepended) {
+            array_unshift($payload['contents'], [
+                'role' => 'user',
+                'parts' => [['text' => "[Instructions]\n{$request->systemInstruction}"]],
+            ]);
         }
 
         if (! empty($request->tools)) {

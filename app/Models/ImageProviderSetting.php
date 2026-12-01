@@ -13,6 +13,8 @@ class ImageProviderSetting extends Model
         'provider_key',
         'name',
         'api_key',
+        'cloudflare_account_id',
+        'cloudflare_api_token',
         'default_model',
         'supported_models',
         'supported_aspect_ratios',
@@ -21,12 +23,13 @@ class ImageProviderSetting extends Model
         'is_active',
     ];
 
-    protected $hidden = ['api_key'];
+    protected $hidden = ['api_key', 'cloudflare_api_token'];
 
     protected function casts(): array
     {
         return [
             'api_key' => 'encrypted',
+            'cloudflare_api_token' => 'encrypted',
             'supported_models' => 'array',
             'supported_aspect_ratios' => 'array',
             'max_images_per_request' => 'integer',
