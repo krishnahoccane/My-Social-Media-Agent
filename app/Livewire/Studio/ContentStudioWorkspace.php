@@ -127,10 +127,35 @@ class ContentStudioWorkspace extends Component
         $this->errorMessage = null;
 
         try {
-            $briefService->generateBrief($this->project, auth()->user());
+            $brief = $briefService->generateBrief($this->project, auth()->user());
             $this->project->refresh();
             $this->syncBriefFields();
+            if (! empty($brief->ai_generation_instructions)) {
+                $this->imagePrompt = (string) $brief->ai_generation_instructions;
+            }
             $this->dispatch('toast', type: 'success', message: 'Creative brief generated.');
+        } catch (Throwable $e) {
+            $this->errorMessage = $e->getMessage();
+        }
+    }
+
+    public function generatePinToPinPrompt(CreativeBriefService $briefService): void
+    {
+        Gate::authorize('update', $this->project);
+        $this->errorMessage = null;
+
+        try {
+            $prompt = $briefService->generatePinToPinImagePrompt(
+                $this->project,
+                $this->imagePrompt ?: $this->project->topic,
+                $this->aspectRatio ?: '1:1',
+                auth()->user()
+            );
+
+            if ($prompt !== '') {
+                $this->imagePrompt = $prompt;
+                $this->dispatch('toast', type: 'success', message: 'Detailed pin-to-pin image prompt generated.');
+            }
         } catch (Throwable $e) {
             $this->errorMessage = $e->getMessage();
         }

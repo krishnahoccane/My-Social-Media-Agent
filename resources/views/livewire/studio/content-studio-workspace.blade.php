@@ -227,8 +227,20 @@
                 @endif
 
                 <div>
-                    <label class="label">Visual Prompt</label>
-                    <textarea wire:model="imagePrompt" rows="4" class="input" placeholder="Describe composition, subject, lighting, and brand mood..."></textarea>
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <label class="label mb-0">Visual Prompt</label>
+                        <button
+                            type="button"
+                            wire:click="generatePinToPinPrompt"
+                            wire:loading.attr="disabled"
+                            class="text-xs text-volt-300 hover:text-volt-200 inline-flex items-center gap-1 font-medium"
+                        >
+                            <x-icon name="sparkles" class="size-3" />
+                            <span wire:loading.remove wire:target="generatePinToPinPrompt">AI Pin-to-Pin Prompt</span>
+                            <span wire:loading wire:target="generatePinToPinPrompt">Generating...</span>
+                        </button>
+                    </div>
+                    <textarea wire:model="imagePrompt" rows="6" class="input" placeholder="Describe composition, subject, lighting, textures, brand colors, and negative space..."></textarea>
                 </div>
 
                 <div>

@@ -137,7 +137,8 @@ class CarouselStudioService
 
         $prompt = "Create a {$slideCount}-slide social media carousel outline for:\n"
             . "Title: {$project->title}\nTopic: {$project->topic}\nPlatform: {$project->platform->label()}\n"
-            . 'Return JSON with key `visual_direction` (string) and `slides` (array of objects with headline, body_copy, supporting_text, cta, image_prompt, alt_text).';
+            . "Return JSON with key `visual_direction` (string) and `slides` (array of objects with headline, body_copy, supporting_text, cta, image_prompt, alt_text).\n"
+            . 'For each slide `image_prompt`, write a detailed 70-120 word pin-to-pin diffusion prompt describing ONE single cohesive visual scene (subject, composition, lighting, textures, colors, negative space for headline overlay, and explicitly NO text, NO letters, NO numbers, NO multi-panel collage).';
 
         $schema = [
             'type' => 'OBJECT',
@@ -152,7 +153,10 @@ class CarouselStudioService
                             'body_copy' => ['type' => 'STRING'],
                             'supporting_text' => ['type' => 'STRING'],
                             'cta' => ['type' => 'STRING'],
-                            'image_prompt' => ['type' => 'STRING'],
+                            'image_prompt' => [
+                                'type' => 'STRING',
+                                'description' => 'Detailed 70-120 word pin-to-pin image prompt for one single scene with exact composition, lighting, colors, negative space, and no text/collage.',
+                            ],
                             'alt_text' => ['type' => 'STRING'],
                         ],
                     ],
@@ -198,7 +202,8 @@ class CarouselStudioService
         $prompt = "Regenerate slide #{$slide->slide_number} for carousel \"{$carousel->title}\".\n"
             . "Visual direction: {$carousel->visual_direction}\n"
             . "Current headline: {$slide->headline}\n"
-            . 'Return JSON with keys: headline, body_copy, supporting_text, cta, image_prompt, alt_text.';
+            . "Return JSON with keys: headline, body_copy, supporting_text, cta, image_prompt, alt_text.\n"
+            . 'For `image_prompt`, write a detailed 70-120 word pin-to-pin image prompt for ONE single scene (exact composition, lighting, textures, colors, negative space, and NO text, NO letters, NO collage).';
 
         $schema = [
             'type' => 'OBJECT',
