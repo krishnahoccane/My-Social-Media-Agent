@@ -117,6 +117,7 @@ class StoryboardStudioService
 
         $schema = [
             'type' => 'OBJECT',
+            'required' => ['opening_hook', 'full_script', 'scenes'],
             'properties' => [
                 'opening_hook' => ['type' => 'STRING'],
                 'full_script' => ['type' => 'STRING'],
@@ -132,6 +133,7 @@ class StoryboardStudioService
                     'type' => 'ARRAY',
                     'items' => [
                         'type' => 'OBJECT',
+                        'required' => ['duration_seconds', 'visual_description'],
                         'properties' => [
                             'duration_seconds' => ['type' => 'INTEGER'],
                             'visual_description' => [
@@ -173,7 +175,8 @@ class StoryboardStudioService
                 'content_preview' => mb_substr($response->content, 0, 500),
             ]);
 
-            throw new \RuntimeException('AI did not return any storyboard scenes (' . $response->finishReason . '). Please try again.');
+            $preview = trim(mb_substr($response->content, 0, 160));
+            throw new \RuntimeException('AI did not return any storyboard scenes (' . $response->finishReason . ($preview !== '' ? ': ' . $preview : '') . '). Please try again.');
         }
 
         $storyboard = $this->getOrCreateStoryboard($project);

@@ -142,12 +142,14 @@ class CarouselStudioService
 
         $schema = [
             'type' => 'OBJECT',
+            'required' => ['visual_direction', 'slides'],
             'properties' => [
                 'visual_direction' => ['type' => 'STRING'],
                 'slides' => [
                     'type' => 'ARRAY',
                     'items' => [
                         'type' => 'OBJECT',
+                        'required' => ['headline', 'body_copy', 'image_prompt'],
                         'properties' => [
                             'headline' => ['type' => 'STRING'],
                             'body_copy' => ['type' => 'STRING'],
@@ -176,7 +178,9 @@ class CarouselStudioService
         );
 
         $data = $response->structuredData ?? [];
-        $slides = is_array($data['slides'] ?? null) ? $data['slides'] : [];
+        $slides = is_array($data['slides'] ?? null)
+            ? $data['slides']
+            : (isset($data[0]) && is_array($data[0]) ? $data : []);
 
         if ($slides === []) {
             \Illuminate\Support\Facades\Log::warning('Carousel AI returned empty slides', [
@@ -185,7 +189,8 @@ class CarouselStudioService
                 'content_preview' => mb_substr($response->content, 0, 500),
             ]);
 
-            throw new \RuntimeException('AI did not return any carousel slides (' . $response->finishReason . '). Please try again.');
+            $preview = trim(mb_substr($response->content, 0, 160));
+            throw new \RuntimeException('AI did not return any carousel slides (' . $response->finishReason . ($preview !== '' ? ': ' . $preview : '') . '). Please try again.');
         }
 
         $carousel = $this->getOrCreateCarousel($project);
