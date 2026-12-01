@@ -5,6 +5,9 @@
         subtitle="Create multi-format social copy, creative briefs, AI visuals, carousels, and reel storyboards."
     >
         <x-slot:actions>
+            <a href="{{ route('studio.image-queue') }}" class="btn btn-outline btn-sm">
+                <x-icon name="clock" class="size-3.5" /> Image Queue
+            </a>
             <a href="{{ route('studio.assets') }}" class="btn btn-outline btn-sm">
                 <x-icon name="image" class="size-3.5" /> Asset Library
             </a>

@@ -101,6 +101,11 @@ class ContentStudioController extends Controller
         return back()->with('toast', 'Reference asset uploaded and queued for Google Drive archival.');
     }
 
+    public function imageQueue(): View
+    {
+        return view('studio.image-queue');
+    }
+
     public function imageSettings(Request $request): View
     {
         abort_if(! $request->user()->isSuperAdmin(), 403);

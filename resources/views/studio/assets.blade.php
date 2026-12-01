@@ -9,6 +9,9 @@
     subtitle="Generated visuals, reference uploads, and Google Drive archived creative assets for the active brand."
 >
     <x-slot:actions>
+        <a href="{{ route('studio.image-queue') }}" class="btn btn-outline btn-sm">
+            <x-icon name="clock" class="size-3.5" /> Image Queue
+        </a>
         <a href="{{ route('studio.index') }}" class="btn btn-outline btn-sm">
             <x-icon name="sparkles" class="size-3.5" /> Back to Studio
         </a>

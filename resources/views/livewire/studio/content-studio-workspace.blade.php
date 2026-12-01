@@ -255,6 +255,11 @@
                 <button type="button" wire:click="queueImageGeneration" @disabled(!$imageConfig['capable']) class="btn btn-primary w-full disabled:opacity-50">
                     <x-icon name="image" class="size-4" /> Queue Image Generation
                 </button>
+                <div class="text-center">
+                    <a href="{{ route('studio.image-queue') }}" class="text-xs text-volt-300 hover:underline inline-flex items-center gap-1">
+                        <x-icon name="clock" class="size-3" /> Monitor Image Queue & Retry Failed Jobs
+                    </a>
+                </div>
             </div>
 
             <div class="space-y-4">

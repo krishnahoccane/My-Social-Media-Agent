@@ -113,6 +113,7 @@ Route::middleware('auth')->group(function (): void {
             Route::get('/projects/{project}', [ContentStudioController::class, 'show'])->name('show');
             Route::get('/assets', [ContentStudioController::class, 'assets'])->name('assets');
             Route::post('/assets/upload', [ContentStudioController::class, 'uploadReferenceAsset'])->name('assets.upload');
+            Route::get('/image-queue', [ContentStudioController::class, 'imageQueue'])->name('image-queue');
             Route::get('/image-settings', [ContentStudioController::class, 'imageSettings'])->name('image-settings');
             Route::post('/image-settings', [ContentStudioController::class, 'saveImageSettings'])->name('image-settings.save');
         });

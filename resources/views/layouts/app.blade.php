@@ -154,6 +154,9 @@ $isAdminArea = request()->routeIs('organizations.*', 'ai.settings', 'brands.*');
             <a href="{{ route('studio.assets') }}" class="nav-link {{ request()->routeIs('studio.assets*') ? 'active' : '' }}">
                 <x-icon name="image" class="size-[17px]" /> Asset Library
             </a>
+            <a href="{{ route('studio.image-queue') }}" class="nav-link {{ request()->routeIs('studio.image-queue*') ? 'active' : '' }}">
+                <x-icon name="clock" class="size-[17px]" /> Image Queue
+            </a>
             <a href="{{ route('content.calendar') }}" class="nav-link {{ request()->routeIs('content.calendar*') ? 'active' : '' }}">
                 <x-icon name="calendar" class="size-[17px]" /> Content Calendar
             </a>
