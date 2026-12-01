@@ -206,8 +206,16 @@ return [
                 'aspect_ratios' => ['1:1', '4:5', '9:16', '16:9', '3:2'],
                 'max_images' => 1,
             ],
-            'imagen-3.0-generate-002' => [
-                'label' => 'Imagen 3 (Google)',
+            'imagen-4.0-fast-generate-001' => [
+                'label' => 'Imagen 4 Fast (Google)',
+                'provider' => 'gemini_imagen',
+                'supports_negative_prompt' => true,
+                'supports_reference_image' => false,
+                'aspect_ratios' => ['1:1', '4:5', '9:16', '16:9', '3:2'],
+                'max_images' => 4,
+            ],
+            'imagen-4.0-generate-001' => [
+                'label' => 'Imagen 4 (Google)',
                 'provider' => 'gemini_imagen',
                 'supports_negative_prompt' => true,
                 'supports_reference_image' => false,

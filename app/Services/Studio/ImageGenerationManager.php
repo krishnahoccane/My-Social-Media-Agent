@@ -46,6 +46,11 @@ class ImageGenerationManager
             ?: $setting?->default_model
             ?: (string) config('ai.image_generation.default_model', '@cf/black-forest-labs/flux-1-schnell');
 
+        $supportedModels = (array) config('ai.image_generation.supported_models', []);
+        if (! isset($supportedModels[$model])) {
+            $model = (string) config('ai.image_generation.default_model', '@cf/black-forest-labs/flux-1-schnell');
+        }
+
         $geminiApiKey = $setting?->api_key ?: $this->geminiConfig->resolveConfig($organization)['api_key'];
         $cloudflareAccountId = $setting?->cloudflare_account_id ?: config('ai.image_generation.cloudflare.account_id');
         $cloudflareApiToken = $setting?->cloudflare_api_token ?: config('ai.image_generation.cloudflare.api_token');
