@@ -212,6 +212,7 @@ class ContentStudioWorkspace extends Component
 
         try {
             $carouselService->generateOutlineWithAi($this->project, 5, auth()->user());
+            $this->project->refresh();
             $this->dispatch('toast', type: 'success', message: 'Carousel outline generated.');
         } catch (Throwable $e) {
             $this->errorMessage = $e->getMessage();
@@ -223,6 +224,7 @@ class ContentStudioWorkspace extends Component
         Gate::authorize('update', $this->project);
         $carousel = $carouselService->getOrCreateCarousel($this->project);
         $carouselService->addSlide($carousel, ['headline' => 'New Slide', 'body_copy' => '']);
+        $this->project->refresh();
     }
 
     public function deleteCarouselSlide(int $slideId, CarouselStudioService $carouselService): void
@@ -230,6 +232,7 @@ class ContentStudioWorkspace extends Component
         Gate::authorize('update', $this->project);
         $slide = ContentStudioCarouselSlide::where('brand_id', $this->project->brand_id)->findOrFail($slideId);
         $carouselService->deleteSlide($slide);
+        $this->project->refresh();
     }
 
     public function generateStoryboard(StoryboardStudioService $storyboardService): void
@@ -239,6 +242,7 @@ class ContentStudioWorkspace extends Component
 
         try {
             $storyboardService->generateWithAi($this->project, 5, auth()->user());
+            $this->project->refresh();
             $this->dispatch('toast', type: 'success', message: 'Reel script & storyboard generated.');
         } catch (Throwable $e) {
             $this->errorMessage = $e->getMessage();
@@ -250,6 +254,7 @@ class ContentStudioWorkspace extends Component
         Gate::authorize('update', $this->project);
         $sb = $storyboardService->getOrCreateStoryboard($this->project);
         $storyboardService->addScene($sb, ['duration_seconds' => 5, 'visual_description' => 'New scene description']);
+        $this->project->refresh();
     }
 
     public function deleteStoryboardScene(int $sceneId, StoryboardStudioService $storyboardService): void
@@ -257,6 +262,7 @@ class ContentStudioWorkspace extends Component
         Gate::authorize('update', $this->project);
         $scene = ContentStudioStoryboardScene::where('brand_id', $this->project->brand_id)->findOrFail($sceneId);
         $storyboardService->deleteScene($scene);
+        $this->project->refresh();
     }
 
     public function attachToCalendar(ContentStudioService $studioService): void

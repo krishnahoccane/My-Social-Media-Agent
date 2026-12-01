@@ -34,6 +34,15 @@ class AIResponseParser
 
         if ($expectJson && $content !== '') {
             $decoded = json_decode($content, true);
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                $cleaned = preg_replace('/^```(?:json)?\s*|\s*```$/m', '', $content) ?? $content;
+                $decoded = json_decode(trim($cleaned), true);
+
+                if (json_last_error() !== JSON_ERROR_NONE && preg_match('/\{[\s\S]*\}/', $cleaned, $matches)) {
+                    $decoded = json_decode($matches[0], true);
+                }
+            }
+
             if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
                 $structuredData = $decoded;
             }

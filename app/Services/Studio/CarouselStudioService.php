@@ -176,13 +176,19 @@ class CarouselStudioService
         );
 
         $data = $response->structuredData ?? [];
+        $slides = is_array($data['slides'] ?? null) ? $data['slides'] : [];
+
+        if ($slides === []) {
+            throw new \RuntimeException('AI did not return any carousel slides. Please try again.');
+        }
+
         $carousel = $this->getOrCreateCarousel($project);
 
         if (! empty($data['visual_direction'])) {
             $carousel->update(['visual_direction' => $data['visual_direction']]);
         }
 
-        foreach ($data['slides'] ?? [] as $item) {
+        foreach ($slides as $item) {
             if (! is_array($item)) {
                 continue;
             }
