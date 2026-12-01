@@ -47,7 +47,7 @@ class AIRequestHandler
             tools: $tools,
             responseSchema: $responseSchema,
             temperature: $temperature,
-            maxOutputTokens: $resolved['model_setting']?->max_output_tokens ?? 4096,
+            maxOutputTokens: $resolved['model_setting']?->max_output_tokens ?? 8192,
             timeoutSeconds: $resolved['timeout_seconds'],
             apiKey: $resolved['api_key'],
             baseUrl: $resolved['base_url'],

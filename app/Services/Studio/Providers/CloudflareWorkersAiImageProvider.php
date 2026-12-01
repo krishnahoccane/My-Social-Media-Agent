@@ -60,14 +60,39 @@ class CloudflareWorkersAiImageProvider implements ImageGenerationProviderInterfa
             $payload['negative_prompt'] = (string) $options['negative_prompt'];
         }
 
+        $isMultipartModel = str_contains($model, 'flux-2-');
+        $multipartFields = [];
+
+        if ($isMultipartModel) {
+            $multipartFields = [
+                ['name' => 'prompt', 'contents' => (string) $options['prompt']],
+                ['name' => 'width', 'contents' => (string) $width],
+                ['name' => 'height', 'contents' => (string) $height],
+            ];
+
+            if (! empty($options['reference_image_base64'])) {
+                $refBytes = base64_decode((string) $options['reference_image_base64'], true);
+                if ($refBytes !== false && $refBytes !== '') {
+                    $multipartFields[] = [
+                        'name' => 'input_image_0',
+                        'contents' => $refBytes,
+                        'filename' => 'reference.png',
+                    ];
+                }
+            }
+        }
+
         $endpoint = "{$baseUrl}/accounts/{$accountId}/ai/run/{$model}";
         $results = [];
 
         for ($i = 0; $i < $count; $i++) {
-            $response = Http::timeout($timeout)
+            $pendingRequest = Http::timeout($timeout)
                 ->withToken($apiToken)
-                ->withOptions(['force_ip_resolve' => 'v4'])
-                ->post($endpoint, $payload);
+                ->withOptions(['force_ip_resolve' => 'v4']);
+
+            $response = $isMultipartModel
+                ? $pendingRequest->asMultipart()->post($endpoint, $multipartFields)
+                : $pendingRequest->post($endpoint, $payload);
 
             if ($response->failed()) {
                 $errors = $response->json('errors');

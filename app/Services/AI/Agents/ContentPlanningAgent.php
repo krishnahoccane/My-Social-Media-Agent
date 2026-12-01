@@ -66,8 +66,12 @@ class ContentPlanningAgent
             ? "Target Batch #{$batch->batch_number} ({$batch->publishing_period_key}), publishing window {$batch->publishing_starts_at->toDateString()} to {$batch->publishing_ends_at->toDateString()}."
             : 'Schedule dates starting from ' . now($brand->timezone ?: 'UTC')->addDays(2)->toDateString() . '.';
 
-        $fullPrompt = "{$prompt}\n\nGenerate {$postCount} content calendar entries across platforms: " . implode(', ', $platforms)
-            . ".\n{$windowNote}\nTimezone: {$brand->timezone}\nPositioning: {$strategy->positioning}\nAvailable Pillars:\n{$pillarList}\n{$researchContext}";
+        $fullPrompt = "{$prompt}\n\nGenerate {$postCount} deeply detailed content calendar entries across platforms: " . implode(', ', $platforms)
+            . ".\n{$windowNote}\nTimezone: {$brand->timezone}\nPositioning: {$strategy->positioning}\nAvailable Pillars:\n{$pillarList}\n{$researchContext}\n\n"
+            . "QUALITY & DEPTH REQUIREMENTS (strictly follow):\n"
+            . "- Do NOT write one-line summaries for `content_idea` or `creative_brief`.\n"
+            . "- `content_idea` MUST be thorough (4-6 sentences): include the scroll-stopping opening hook, the core story/educational angle, specific talking points (or slide-by-slide / scene-by-scene outline), audience pain point addressed, and desired reader takeaway.\n"
+            . "- `creative_brief` MUST be production-ready (5-8 sentences): specify visual composition & subject, mood/lighting/color direction, exact on-screen text overlay or headline ideas, format-specific execution (carousel slides, reel shot/audio pacing, or static layout hierarchy), brand tone, and CTA placement.";
 
         $schema = [
             'type' => 'OBJECT',
@@ -78,8 +82,14 @@ class ContentPlanningAgent
                         'type' => 'OBJECT',
                         'properties' => [
                             'title' => ['type' => 'STRING'],
-                            'content_idea' => ['type' => 'STRING'],
-                            'creative_brief' => ['type' => 'STRING'],
+                            'content_idea' => [
+                                'type' => 'STRING',
+                                'description' => 'Detailed 4-6 sentence content concept covering hook, core angle, key talking points or slide/scene breakdown, and audience takeaway.',
+                            ],
+                            'creative_brief' => [
+                                'type' => 'STRING',
+                                'description' => 'Comprehensive 5-8 sentence production brief covering visual composition, lighting/color/typography direction, text overlay copy, format execution, and tone.',
+                            ],
                             'platform' => ['type' => 'STRING'],
                             'content_format' => ['type' => 'STRING'],
                             'content_pillar_id' => ['type' => 'INTEGER'],

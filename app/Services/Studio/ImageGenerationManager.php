@@ -44,11 +44,11 @@ class ImageGenerationManager
 
         $model = $requestedModel
             ?: $setting?->default_model
-            ?: (string) config('ai.image_generation.default_model', '@cf/black-forest-labs/flux-1-schnell');
+            ?: (string) config('ai.image_generation.default_model', '@cf/black-forest-labs/flux-2-klein-9b');
 
         $supportedModels = (array) config('ai.image_generation.supported_models', []);
         if (! isset($supportedModels[$model])) {
-            $model = (string) config('ai.image_generation.default_model', '@cf/black-forest-labs/flux-1-schnell');
+            $model = (string) config('ai.image_generation.default_model', '@cf/black-forest-labs/flux-2-klein-9b');
         }
 
         $geminiApiKey = $setting?->api_key ?: $this->geminiConfig->resolveConfig($organization)['api_key'];
