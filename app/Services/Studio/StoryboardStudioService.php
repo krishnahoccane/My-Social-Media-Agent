@@ -112,7 +112,8 @@ class StoryboardStudioService
 
         $prompt = "Create a short-form video / Reel script and {$sceneCount}-scene storyboard for:\n"
             . "Title: {$project->title}\nTopic: {$project->topic}\nPlatform: {$project->platform->label()}\n"
-            . 'Return JSON with keys: opening_hook, full_script, music_direction, cta, thumbnail_concept, caption_suggestion, hashtags (array), scenes (array of objects with duration_seconds, visual_description, camera_direction, voiceover, on_screen_text, transition, required_assets).';
+            . "Return JSON with keys: opening_hook, full_script, music_direction, cta, thumbnail_concept, caption_suggestion, hashtags (array), scenes (array of objects with duration_seconds, visual_description, camera_direction, voiceover, on_screen_text, transition, required_assets).\n"
+            . 'For `thumbnail_concept` and each scene `visual_description`, write a detailed pin-to-pin visual description (subject, foreground/background composition, lighting, colors, framing).';
 
         $schema = [
             'type' => 'OBJECT',
@@ -121,7 +122,10 @@ class StoryboardStudioService
                 'full_script' => ['type' => 'STRING'],
                 'music_direction' => ['type' => 'STRING'],
                 'cta' => ['type' => 'STRING'],
-                'thumbnail_concept' => ['type' => 'STRING'],
+                'thumbnail_concept' => [
+                    'type' => 'STRING',
+                    'description' => 'Detailed pin-to-pin thumbnail visual prompt describing one single scene, lighting, colors, and negative space with no garbled text.',
+                ],
                 'caption_suggestion' => ['type' => 'STRING'],
                 'hashtags' => ['type' => 'ARRAY', 'items' => ['type' => 'STRING']],
                 'scenes' => [
@@ -130,7 +134,10 @@ class StoryboardStudioService
                         'type' => 'OBJECT',
                         'properties' => [
                             'duration_seconds' => ['type' => 'INTEGER'],
-                            'visual_description' => ['type' => 'STRING'],
+                            'visual_description' => [
+                                'type' => 'STRING',
+                                'description' => 'Detailed visual shot description with subject, composition, lighting, and setting.',
+                            ],
                             'camera_direction' => ['type' => 'STRING'],
                             'voiceover' => ['type' => 'STRING'],
                             'on_screen_text' => ['type' => 'STRING'],
@@ -154,6 +161,15 @@ class StoryboardStudioService
         );
 
         $data = $response->structuredData ?? [];
+        $scenes = array_values(array_filter(
+            is_array($data['scenes'] ?? null) ? $data['scenes'] : [],
+            fn ($item) => is_array($item) && ! empty($item['visual_description'])
+        ));
+
+        if ($scenes === []) {
+            throw new \RuntimeException('AI did not return any storyboard scenes. Please try again.');
+        }
+
         $storyboard = $this->getOrCreateStoryboard($project);
 
         $storyboard->update([
@@ -166,10 +182,7 @@ class StoryboardStudioService
             'hashtags' => is_array($data['hashtags'] ?? null) ? $data['hashtags'] : [],
         ]);
 
-        foreach ($data['scenes'] ?? [] as $item) {
-            if (! is_array($item) || empty($item['visual_description'])) {
-                continue;
-            }
+        foreach ($scenes as $item) {
             $this->addScene($storyboard, $item);
         }
 
