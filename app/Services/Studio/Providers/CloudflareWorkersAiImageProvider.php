@@ -47,12 +47,13 @@ class CloudflareWorkersAiImageProvider implements ImageGenerationProviderInterfa
 
         $payload = [
             'prompt' => (string) $options['prompt'],
-            'width' => $width,
-            'height' => $height,
         ];
 
         if (str_contains($model, 'flux-1-schnell')) {
             $payload['steps'] = 4;
+        } else {
+            $payload['width'] = $width;
+            $payload['height'] = $height;
         }
 
         if (! empty($options['negative_prompt']) && $this->capabilities($model)['supports_negative_prompt']) {
