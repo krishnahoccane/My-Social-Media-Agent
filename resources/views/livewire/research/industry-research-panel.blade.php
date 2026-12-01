@@ -6,18 +6,20 @@
             @if ($errorMessage)
                 <div class="mb-4"><x-notice tone="danger" title="Error">{{ $errorMessage }}</x-notice></div>
             @endif
-            <form wire:submit="runResearch" class="grid gap-4 md:grid-cols-12 items-end">
-                <div class="md:col-span-9">
+            <form wire:submit="runResearch" class="flex flex-col gap-4 md:flex-row md:items-end">
+                <div class="flex-1 min-w-0">
                     <label class="label">Research Question</label>
                     <input type="text" wire:model="question" class="input" placeholder="e.g. Identify emerging social media and consumer trends in {{ $brand->industry ?: 'our industry' }}">
                     @error('question') <p class="mt-1 text-xs text-coral-400">{{ $message }}</p> @enderror
                 </div>
-                <div class="md:col-span-3">
+                <div class="w-full md:w-44 shrink-0">
                     <label class="label">Research Period</label>
                     <input type="text" wire:model="researchPeriod" class="input">
                 </div>
-                <div class="md:col-span-12 flex justify-end">
-                    <button type="submit" class="btn btn-primary btn-sm" @disabled(! $liveAvailable)>Run Industry Research</button>
+                <div class="shrink-0">
+                    <button type="submit" class="btn btn-primary whitespace-nowrap w-full md:w-auto" @disabled(! $liveAvailable)>
+                        Run Industry Research
+                    </button>
                 </div>
             </form>
         </x-ui.card>
