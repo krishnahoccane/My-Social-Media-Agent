@@ -7,7 +7,7 @@
     <title>@yield('title', 'Client Content Review Portal')</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @if(!empty($themeCss))
-        {!! $themeCss !!}
+        <style>{!! $themeCss !!}</style>
     @endif
 </head>
 <body class="min-h-screen bg-ink-950 text-ink-100 font-sans antialiased">
