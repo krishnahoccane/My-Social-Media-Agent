@@ -45,8 +45,13 @@ class ImageGenerationManager
         $apiKey = $setting?->api_key ?: $this->geminiConfig->resolveConfig($organization)['api_key'];
         $capabilities = $this->provider->capabilities($model);
 
+        $configured = filled($apiKey) && ($setting ? $setting->is_active : true);
+
         return [
-            'configured' => filled($apiKey) && ($setting ? $setting->is_active : true),
+            'configured' => $configured,
+            'capable' => $configured,
+            'provider' => $this->provider->providerKey(),
+            'reason' => $configured ? null : 'Configure an active Gemini API key or Image Provider setting.',
             'model' => $model,
             'api_key' => $apiKey,
             'capabilities' => $capabilities,

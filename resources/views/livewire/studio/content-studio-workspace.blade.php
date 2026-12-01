@@ -296,13 +296,13 @@
                     @foreach($project->carousel->slides as $slide)
                         <div class="card card-pad space-y-2">
                             <div class="flex items-center justify-between">
-                                <span class="badge badge-ink">Slide {{ $slide->slide_number }} · {{ $slide->slide_role }}</span>
-                                <button type="button" wire:click="deleteCarouselSlide({{ $slide->id }})" class="text-xs text-red-400 hover:text-red-300">Delete</button>
+                                <span class="badge badge-ink">Slide {{ $slide->slide_number }}</span>
+                                <button type="button" wire:click="deleteCarouselSlide({{ $slide->id }})" class="text-xs text-coral-400 hover:text-coral-300">Delete</button>
                             </div>
                             <h4 class="text-sm font-semibold text-white">{{ $slide->headline ?: 'Untitled Slide' }}</h4>
                             <p class="text-xs text-ink-200">{{ $slide->body_copy }}</p>
-                            @if($slide->visual_prompt)
-                                <p class="text-[11px] text-ink-400 pt-2 border-t hairline">Visual: {{ $slide->visual_prompt }}</p>
+                            @if($slide->image_prompt)
+                                <p class="text-[11px] text-ink-400 pt-2 border-t hairline">Visual: {{ $slide->image_prompt }}</p>
                             @endif
                         </div>
                     @endforeach
@@ -353,8 +353,8 @@
                                 <button type="button" wire:click="deleteStoryboardScene({{ $scene->id }})" class="text-xs text-red-400 hover:text-red-300">Delete</button>
                             </div>
                             <p class="text-sm text-white">{{ $scene->visual_description }}</p>
-                            @if($scene->voiceover_text)
-                                <p class="text-xs text-ink-300"><span class="text-ink-500">VO:</span> {{ $scene->voiceover_text }}</p>
+                            @if($scene->voiceover)
+                                <p class="text-xs text-ink-300"><span class="text-ink-500">VO:</span> {{ $scene->voiceover }}</p>
                             @endif
                             @if($scene->on_screen_text)
                                 <p class="text-xs text-volt-300"><span class="text-ink-500">On-screen:</span> {{ $scene->on_screen_text }}</p>
